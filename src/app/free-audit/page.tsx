@@ -115,10 +115,10 @@ export default function FreeAuditPage() {
       trackEvent("audit_request", {
         service_category: data.service,
       });
-      trackLeadSubmission(data.service);
+      trackLeadSubmission(data.service, "free-audit");
 
       reset();
-      router.push("/thank-you");
+      router.push("/audit-thank-you");
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error
