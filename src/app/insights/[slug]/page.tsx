@@ -11,12 +11,14 @@ import {
   Clock,
   ExternalLink,
   Lightbulb,
+  Share2,
   Sparkles,
 } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import InlineText from "@/components/insights/InlineText";
 import { articles, formatDate, getArticle, readingMinutes, type ArticleBlock } from "@/content/insights";
+import { buildUtmUrl } from "@/lib/analytics";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
 interface ArticlePageProps {
@@ -334,6 +336,48 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <Button href={article.cta.href} variant="orange" size="lg" className="inline-flex items-center gap-2">
             {article.cta.label} <ArrowRight className="w-4 h-4" />
           </Button>
+        </section>
+
+        {/* Share with UTM tags */}
+        <section
+          aria-label="Share this article"
+          className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+        >
+          <div className="flex items-center gap-2 text-sm font-bold text-[#0D2040]">
+            <Share2 className="w-4 h-4 text-[#0082CA]" aria-hidden="true" />
+            <span>Share this guide</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+                buildUtmUrl(`/insights/${article.slug}`, {
+                  source: "linkedin",
+                  medium: "social",
+                  campaign: `insight_${article.slug.replace(/-/g, "_")}`,
+                })
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#0D2040] hover:border-[#0082CA] hover:text-[#0082CA] transition-colors"
+            >
+              Share on LinkedIn
+            </a>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(
+                `${article.title} — ${buildUtmUrl(`/insights/${article.slug}`, {
+                  source: "whatsapp",
+                  medium: "messaging",
+                  campaign: `insight_${article.slug.replace(/-/g, "_")}`,
+                })}`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track-source={`insight_share_${article.slug}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"
+            >
+              Share on WhatsApp
+            </a>
+          </div>
         </section>
 
         {/* Sources */}

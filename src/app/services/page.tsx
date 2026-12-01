@@ -225,9 +225,16 @@ export default function ServicesPage() {
           <p className="text-sm text-[#475569] max-w-xl mx-auto mb-6">
             We will review your current website, traffic, and sales workflow during a free 30-minute discovery consultation.
           </p>
-          <Button href="/contact" variant="teal" size="md">
+          <Button href="/book" variant="teal" size="md">
             Book a Free Consultation
           </Button>
+          <p className="mt-4 text-xs text-slate-500">
+            Operating in Chennai?{" "}
+            <Link href="/chennai" className="font-semibold text-[#0082CA] hover:underline">
+              View our Chennai digital marketing &amp; web services page
+            </Link>
+            .
+          </p>
         </div>
       </Container>
     </div>

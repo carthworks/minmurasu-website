@@ -11,6 +11,7 @@ const TARGET_PAGES = [
   { label: "Free Audit (/free-audit)", value: "/free-audit" },
   { label: "Contact (/contact)", value: "/contact" },
   { label: "Services (/services)", value: "/services" },
+  { label: "Chennai Services (/chennai)", value: "/chennai" },
   { label: "Pricing (/pricing)", value: "/pricing" },
   { label: "CRM (/crm)", value: "/crm" },
   { label: "Insights (/insights)", value: "/insights" },

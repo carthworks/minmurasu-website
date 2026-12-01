@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="SEO cost tiers in Coimbatore compared by deliverables and business stage">
+  <rect width="1200" height="630" fill="#F0F8FF"/>
+  <circle cx="1060" cy="110" r="180" fill="#BAE6FD" opacity="0.45"/>
+  <circle cx="140" cy="540" r="160" fill="#FED7AA" opacity="0.4"/>
+
+  <g transform="translate(80 72)" font-family="system-ui, Segoe UI, Arial, sans-serif">
+    <rect width="260" height="36" rx="18" fill="#0D2040"/>
+    <text x="130" y="24" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="1.2">COIMBATORE BUYER GUIDE</text>
+    <text x="0" y="92" font-size="42" font-weight="900" fill="#0D2040">SEO Cost in Coimbatore</text>
+    <text x="0" y="130" font-size="20" fill="#475569">Realistic monthly retainers, deliverables, and red flags</text>
+  </g>
+
+  <!-- Three pricing tier cards -->
+  <g transform="translate(80 248)" font-family="system-ui, Segoe UI, Arial, sans-serif">
+    <rect x="0" y="20" width="320" height="290" rx="22" fill="#ffffff" stroke="#CBD5E1" stroke-width="2"/>
+    <text x="28" y="64" font-size="15" font-weight="700" fill="#64748B">LOCAL VISIBILITY</text>
+    <text x="28" y="112" font-size="34" font-weight="900" fill="#0D2040">₹15k–₹25k</text>
+    <text x="28" y="138" font-size="15" fill="#64748B">per month · Single location</text>
+    <rect x="28" y="164" width="264" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="28" y="192" width="220" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="28" y="220" width="240" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="28" y="256" width="140" height="28" rx="14" fill="#F0F8FF"/>
+    <text x="98" y="275" font-size="13" font-weight="700" fill="#0082CA" text-anchor="middle">Maps &amp; Local SEO</text>
+
+    <rect x="356" y="0" width="328" height="310" rx="22" fill="#0D2040" stroke="#F58220" stroke-width="3"/>
+    <rect x="384" y="24" width="136" height="26" rx="13" fill="#F58220"/>
+    <text x="452" y="42" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">MOST COMMON</text>
+    <text x="384" y="84" font-size="15" font-weight="700" fill="#BAE6FD">GROWTH SEO + GEO</text>
+    <text x="384" y="134" font-size="36" font-weight="900" fill="#ffffff">₹30k–₹50k</text>
+    <text x="384" y="162" font-size="15" fill="#CBD5E1">per month · Clinics, B2B &amp; Builders</text>
+    <rect x="384" y="188" width="272" height="12" rx="6" fill="#1E3A5F"/>
+    <rect x="384" y="216" width="236" height="12" rx="6" fill="#1E3A5F"/>
+    <rect x="384" y="244" width="252" height="12" rx="6" fill="#1E3A5F"/>
+    <rect x="384" y="270" width="180" height="24" rx="12" fill="#0082CA"/>
+    <text x="474" y="287" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Content + Tracking + CRO</text>
+
+    <rect x="720" y="20" width="320" height="290" rx="22" fill="#ffffff" stroke="#CBD5E1" stroke-width="2"/>
+    <text x="748" y="64" font-size="15" font-weight="700" fill="#64748B">MULTI-CITY / SCALE</text>
+    <text x="748" y="112" font-size="34" font-weight="900" fill="#0D2040">₹60k–₹1L+</text>
+    <text x="748" y="138" font-size="15" fill="#64748B">per month · Multi-branch &amp; CRM</text>
+    <rect x="748" y="164" width="264" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="748" y="192" width="230" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="748" y="220" width="248" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="748" y="256" width="166" height="28" rx="14" fill="#FFF7ED"/>
+    <text x="831" y="275" font-size="13" font-weight="700" fill="#F58220" text-anchor="middle">Multi-Location + AI</text>
+  </g>
+</svg>

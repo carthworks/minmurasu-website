@@ -5,11 +5,15 @@ import { geoGuide } from "./generative-engine-optimisation-guide";
 import { nextjsVsWordpress } from "./nextjs-vs-wordpress-b2b";
 import { adTrackingCrm } from "./ad-tracking-crm-integration";
 import { localSeoClinics } from "./local-seo-healthcare-tamil-nadu";
+import { seoCostCoimbatore } from "./seo-cost-coimbatore";
+import { websiteSmallBusinessChennai } from "./website-for-small-business-chennai";
 
 export type { Article, ArticleBlock } from "./types";
 
 /** Display order on /insights. */
 export const articles: Article[] = [
+  seoCostCoimbatore,
+  websiteSmallBusinessChennai,
   developerDistribution,
   geoGuide,
   nextjsVsWordpress,
