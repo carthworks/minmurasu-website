@@ -32,6 +32,7 @@ import type {
   AnalyticsEventType,
   AnalyticsPayload,
 } from "@/lib/first-party-analytics";
+import UtmLinkBuilder from "./UtmLinkBuilder";
 
 type RangeKey = "24h" | "7d" | "30d" | "90d" | "all";
 type TrendMetric = "pageviews" | "visitors" | "leads";
@@ -146,6 +147,24 @@ function formatDayLabel(dayKey: string): string {
     day: "2-digit",
     month: "short",
   });
+}
+
+function countryFlag(code?: string): string {
+  if (!code || code.length !== 2) return "🌐";
+  const upper = code.toUpperCase();
+  return String.fromCodePoint(
+    ...Array.from(upper).map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)
+  );
+}
+
+function countryName(code?: string): string {
+  if (!code) return "Unknown";
+  try {
+    const dn = new Intl.DisplayNames(["en"], { type: "region" });
+    return dn.of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
 }
 
 function tally(items: string[]): Array<{ label: string; count: number }> {
@@ -434,6 +453,93 @@ export default function AnalyticsDashboard({
       ),
     [breakdownBase]
   );
+
+  // Upstash-style All Routes (Visitor Region × Entry Source breakdown)
+  const regionRoutes = useMemo(() => {
+    type Bucket = {
+      key: string;
+      country?: string;
+      city?: string;
+      regionLabel: string;
+      source: string;
+      pageviews: number;
+      visitors: Set<string>;
+      sessions: Set<string>;
+      leads: number;
+      pages: Map<string, number>;
+    };
+    const map = new Map<string, Bucket>();
+    for (const ev of rangeEvents) {
+      const country = ev.country;
+      const city = ev.city;
+      const regionLabel = city
+        ? city
+        : country
+          ? countryName(country)
+          : ev.timezone || "Unknown";
+      const source = ev.source || "Direct";
+      const key = `${country ?? ""}|${regionLabel}|${source}`;
+      let b = map.get(key);
+      if (!b) {
+        b = {
+          key,
+          country,
+          city,
+          regionLabel,
+          source,
+          pageviews: 0,
+          visitors: new Set(),
+          sessions: new Set(),
+          leads: 0,
+          pages: new Map(),
+        };
+        map.set(key, b);
+      }
+      if (ev.type === "pageview") {
+        b.pageviews += 1;
+      } else if (LEAD_TYPES.has(ev.type)) {
+        b.leads += 1;
+      }
+      const vid = ev.visitorId || ev.ip;
+      b.visitors.add(vid);
+      b.sessions.add(ev.sessionId || `${vid}:${formatDayKey(ev.ts)}`);
+      b.pages.set(ev.path, (b.pages.get(ev.path) ?? 0) + 1);
+    }
+
+    const totalEvents = Math.max(
+      1,
+      Array.from(map.values()).reduce((sum, b) => sum + b.pageviews + b.leads, 0)
+    );
+
+    return Array.from(map.values())
+      .map((b) => {
+        const total = b.pageviews + b.leads;
+        const shareRaw = (total / totalEvents) * 100;
+        const shareLabel =
+          shareRaw >= 1
+            ? `${Math.round(shareRaw)}%`
+            : `${shareRaw.toFixed(1)}%`;
+        const topPage =
+          Array.from(b.pages.entries()).sort((a, x) => x[1] - a[1])[0]?.[0] ??
+          "/";
+        return {
+          key: b.key,
+          country: b.country,
+          regionLabel: b.regionLabel,
+          countryLabel: b.country ? countryName(b.country) : undefined,
+          source: b.source,
+          requests: total,
+          pageviews: b.pageviews,
+          sharePct: shareRaw,
+          shareLabel,
+          visitors: b.visitors.size,
+          sessions: b.sessions.size,
+          leads: b.leads,
+          topPage,
+        };
+      })
+      .sort((a, b) => b.requests - a.requests);
+  }, [rangeEvents]);
 
   // Recent Activity table filtering + pagination
   const filteredActivity = useMemo(() => {
@@ -1119,6 +1225,132 @@ export default function AnalyticsDashboard({
           ))}
         </section>
 
+        {/* All Routes — Visitor Region × Source Table (Upstash-style) */}
+        <section className="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900">All routes</h2>
+            <span className="text-[11px] text-slate-400">
+              Visitor region × traffic source
+            </span>
+          </div>
+
+          {regionRoutes.length === 0 ? (
+            <p className="text-xs text-slate-400 py-8 text-center">
+              No route data recorded in this range yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-[13px] border-collapse">
+                <thead>
+                  <tr className="bg-slate-50/80 border-b border-slate-200/70 text-slate-500 text-xs font-medium">
+                    <th className="py-2.5 px-4 text-left font-medium border-r border-slate-200/60">
+                      Visitor region
+                    </th>
+                    <th className="py-2.5 px-4 text-left font-medium border-r border-slate-200/60">
+                      Entry source
+                    </th>
+                    <th className="py-2.5 px-4 text-right font-medium border-r border-slate-200/60">
+                      Events
+                    </th>
+                    <th className="py-2.5 px-4 text-left font-medium border-r border-slate-200/60 min-w-[140px]">
+                      Share
+                    </th>
+                    <th className="py-2.5 px-4 text-right font-medium border-r border-slate-200/60">
+                      Visitors
+                    </th>
+                    <th className="py-2.5 px-4 text-right font-medium border-r border-slate-200/60">
+                      Sessions
+                    </th>
+                    <th className="py-2.5 px-4 text-right font-medium border-r border-slate-200/60">
+                      Lead actions
+                    </th>
+                    <th className="py-2.5 px-4 text-right font-medium">
+                      Top page
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {regionRoutes.slice(0, 12).map((row, idx) => (
+                    <tr
+                      key={row.key}
+                      className="hover:bg-slate-50/60 transition-colors"
+                    >
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <span className="text-base leading-none">
+                            {countryFlag(row.country)}
+                          </span>
+                          <span className="font-semibold text-slate-900">
+                            {row.regionLabel}
+                          </span>
+                          {idx === 0 && (
+                            <span className="rounded-md bg-slate-100 border border-slate-200/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+                              Primary
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap text-slate-700">
+                        <div className="inline-flex items-center gap-2">
+                          <span>{row.source}</span>
+                          {row.countryLabel &&
+                            row.countryLabel !== row.regionLabel && (
+                              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-500">
+                                {row.country}
+                              </span>
+                            )}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-right font-medium text-slate-800 tabular-nums whitespace-nowrap">
+                        {row.requests.toLocaleString()}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-10 text-right text-slate-700 tabular-nums">
+                            {row.shareLabel}
+                          </span>
+                          <div className="w-20 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-emerald-500"
+                              style={{
+                                width: `${Math.max(4, Math.min(100, row.sharePct))}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-right text-slate-800 tabular-nums whitespace-nowrap">
+                        {row.visitors.toLocaleString()}
+                      </td>
+                      <td className="py-3 px-4 text-right text-slate-800 tabular-nums whitespace-nowrap">
+                        {row.sessions.toLocaleString()}
+                      </td>
+                      <td className="py-3 px-4 text-right tabular-nums whitespace-nowrap">
+                        {row.leads > 0 ? (
+                          <span className="font-semibold text-emerald-700">
+                            {row.leads.toLocaleString()}{" "}
+                            <span className="font-normal text-slate-400">
+                              leads
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">Views only</span>
+                        )}
+                      </td>
+                      <td
+                        className="py-3 px-4 text-right font-mono text-xs text-slate-600 max-w-[160px] truncate"
+                        title={row.topPage}
+                      >
+                        {row.topPage}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
         {/* Recent Activity Table */}
         <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
@@ -1332,6 +1564,8 @@ export default function AnalyticsDashboard({
             </>
           )}
         </section>
+
+        <UtmLinkBuilder />
       </div>
     </div>
   );

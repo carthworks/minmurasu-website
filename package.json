@@ -2,10 +2,14 @@
   "name": "website-minmurasu",
   "version": "0.1.0",
   "private": true,
+  "author": {
+    "name": "Karthikeyant",
+    "email": "tkarthikeyan@gmail.com"
+  },
   "scripts": {
-    "dev": "next dev -p 4000",
+    "dev": "next dev -p 3001",
     "build": "next build --webpack",
-    "start": "next start -p 4000",
+    "start": "next start -p 3001",
     "lint": "eslint",
     "check:backend": "node --env-file-if-exists=.env.local scripts/check-backend.mjs"
   },

@@ -10,10 +10,12 @@ import FounderProof from "@/components/sections/FounderProof";
 import EngagementModels from "@/components/sections/EngagementModels";
 import FAQ from "@/components/sections/FAQ";
 import FinalCTA from "@/components/sections/FinalCTA";
+import { siteConfig } from "@/lib/site-config";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+  title: { absolute: "MIN MURASU | Digital Growth Agency" },
+  alternates: { canonical: siteConfig.url },
 };
 
 /**

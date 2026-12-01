@@ -3,7 +3,6 @@
 import React from "react";
 import { feedback } from "@/lib/vibe-feedback";
 import { siteConfig, getWhatsAppUrl } from "@/lib/site-config";
-import { trackEvent, trackPhoneClick, trackWhatsAppClick } from "@/lib/analytics";
 
 /**
  * Contact links rendered as plain, crawlable anchors.
@@ -33,7 +32,6 @@ export function ProtectedEmail({
       href={`mailto:${addr}`}
       onClick={() => {
         feedback.triggerHaptic(10);
-        trackEvent("email_click");
       }}
       className={`inline-flex items-center text-left break-all ${className}`}
       title="Send us an email"
@@ -58,9 +56,9 @@ export function ProtectedPhone({
   return (
     <a
       href={`tel:${e164}`}
+      data-track-source={`phone_${variant}`}
       onClick={() => {
         feedback.triggerHaptic(10);
-        trackPhoneClick(variant);
       }}
       className={`inline-flex items-center text-left ${className}`}
       title="Call us"
@@ -91,9 +89,9 @@ export function ProtectedWhatsApp({
       href={getWhatsAppUrl(message)}
       target="_blank"
       rel="noopener noreferrer"
+      data-track-source={source}
       onClick={() => {
         feedback.triggerHaptic(10);
-        trackWhatsAppClick(source);
       }}
       aria-label={ariaLabel}
       title={title}

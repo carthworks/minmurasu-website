@@ -2,6 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import {
+  trackConsultationClick,
+  trackEmailClick,
+  trackPhoneClick,
+  trackWhatsAppClick,
+} from "@/lib/analytics";
 
 function getOrCreateStorageId(storage: Storage, key: string): string | undefined {
   try {
@@ -83,10 +89,11 @@ export default function VisitTracker() {
     });
   }, [pathname]);
 
-  // Delegated lead-action click tracking
+  // Delegated lead-action click tracking (GA4 key events + first-party analytics)
   useEffect(() => {
     if (!pathname || pathname.startsWith("/analytics")) return;
-    if (isLocalhost() || isBrowserIgnored()) return;
+
+    const sendFirstParty = !isLocalhost() && !isBrowserIgnored();
 
     function handleClick(e: MouseEvent) {
       const target = e.target as HTMLElement | null;
@@ -103,38 +110,68 @@ export default function VisitTracker() {
           : pathname === "/"
             ? "Homepage"
             : pathname.replace(/^\//, "");
+      const gaPlacement =
+        anchor.getAttribute("data-track-source")?.trim() ||
+        locationTag.toLowerCase();
 
       const lower = href.toLowerCase();
 
       if (lower.includes("wa.me") || lower.includes("whatsapp.com")) {
-        sendAnalyticsEvent({
-          type: "whatsapp",
-          path: pathname,
-          label: `WhatsApp - ${locationTag}`,
-          detail: text || "WhatsApp enquiry",
-        });
+        trackWhatsAppClick(gaPlacement);
+        if (sendFirstParty) {
+          sendAnalyticsEvent({
+            type: "whatsapp",
+            path: pathname,
+            label: `WhatsApp - ${locationTag}`,
+            detail: text || "WhatsApp enquiry",
+          });
+        }
       } else if (lower.startsWith("tel:")) {
-        sendAnalyticsEvent({
-          type: "phone",
-          path: pathname,
-          label: `Phone - ${locationTag}`,
-          detail: href.replace(/^tel:/i, ""),
-        });
+        trackPhoneClick(gaPlacement);
+        if (sendFirstParty) {
+          sendAnalyticsEvent({
+            type: "phone",
+            path: pathname,
+            label: `Phone - ${locationTag}`,
+            detail: href.replace(/^tel:/i, ""),
+          });
+        }
       } else if (lower.startsWith("mailto:")) {
-        sendAnalyticsEvent({
-          type: "email",
-          path: pathname,
-          label: `Email - ${locationTag}`,
-          detail: href.replace(/^mailto:/i, ""),
-        });
+        trackEmailClick(gaPlacement);
+        if (sendFirstParty) {
+          sendAnalyticsEvent({
+            type: "email",
+            path: pathname,
+            label: `Email - ${locationTag}`,
+            detail: href.replace(/^mailto:/i, ""),
+          });
+        }
       } else if (
-        lower.includes("instagram.com") ||
-        lower.includes("facebook.com") ||
-        lower.includes("linkedin.com") ||
-        lower.includes("youtube.com") ||
-        lower.includes("youtu.be") ||
-        lower.includes("x.com") ||
-        lower.includes("twitter.com")
+        (lower === "/book" ||
+          lower.startsWith("/book?") ||
+          lower.startsWith("/book#") ||
+          lower.includes("cal.com") ||
+          lower.includes("calendly.com")) &&
+        pathname !== "/book"
+      ) {
+        trackConsultationClick(gaPlacement);
+        if (sendFirstParty) {
+          sendAnalyticsEvent({
+            type: "cta",
+            path: pathname,
+            label: `Booking CTA - ${locationTag}`,
+            detail: text || "Book consultation",
+          });
+        }
+      } else if (
+        sendFirstParty &&
+        (lower.includes("instagram.com") ||
+          lower.includes("facebook.com") ||
+          lower.includes("linkedin.com") ||
+          lower.includes("youtube.com") ||
+          lower.includes("youtu.be") ||
+          lower.includes("x.com") ||
+          lower.includes("twitter.com"))
       ) {
         sendAnalyticsEvent({
           type: "social",
@@ -143,6 +180,7 @@ export default function VisitTracker() {
           detail: text || href,
         });
       } else if (
+        sendFirstParty &&
         (lower === "/contact" ||
           lower.startsWith("/contact?") ||
           lower.startsWith("/contact#") ||

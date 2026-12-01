@@ -14,7 +14,7 @@ import {
   ProtectedWhatsApp,
 } from "@/components/ui/ProtectedContact";
 import { contactFormSchema, type ContactFormData } from "@/lib/validation";
-import { trackLeadSubmission, trackConsultationClick } from "@/lib/analytics";
+import { trackLeadSubmission } from "@/lib/analytics";
 import { submitLead } from "@/lib/leads/client";
 import { ToastItem, type Toast } from "@/components/ui/Toast";
 import { feedback } from "@/lib/vibe-feedback";
@@ -112,8 +112,7 @@ export default function BookConsultationPage() {
       feedback.playPop();
       feedback.triggerHaptic([15, 30, 15]);
 
-      trackConsultationClick("book_page_submit");
-      trackLeadSubmission(data.service);
+      trackLeadSubmission(data.service, "book");
 
       reset();
       router.push("/thank-you");

@@ -1,6 +1,12 @@
 import React from "react";
+import type { Metadata } from "next";
 import Container from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
+
+export const metadata: Metadata = {
+  title: "Page Not Found",
+  robots: { index: false, follow: false },
+};
 
 export default function NotFound() {
   return (

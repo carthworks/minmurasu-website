@@ -10,6 +10,22 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/:path*",
+        has: [{ type: "host", value: "minmurasu.digital" }],
+        destination: "https://www.minmurasu.digital/:path*",
+        permanent: true,
+      },
+      {
+        source: "/index",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/index.html",
+        destination: "/",
+        permanent: true,
+      },
+      {
         source: "/industries/retail-local-services",
         destination: "/industries/retail-services",
         permanent: true,

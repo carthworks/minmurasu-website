@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: siteConfig.seo.locale,
-    url: `${siteConfig.url}/`,
+    url: siteConfig.url,
     title: "MIN MURASU | Digital Growth Agency",
     description:
       "Turn Digital Attention Into Business Growth. Digital marketing, web development and AI automation.",

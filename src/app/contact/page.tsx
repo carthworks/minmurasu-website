@@ -80,7 +80,7 @@ export default function ContactPage() {
       feedback.triggerHaptic([15, 30, 15]);
 
       // Track confirmed lead generation in analytics without PII
-      trackLeadSubmission(data.service);
+      trackLeadSubmission(data.service, "contact");
 
       reset();
       router.push("/thank-you");

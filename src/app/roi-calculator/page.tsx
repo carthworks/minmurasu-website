@@ -515,9 +515,9 @@ export default function RoiCalculatorPage() {
                     href={generateWhatsAppCalculatorUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-track-source="roi_calculator_results"
                     onClick={() => {
                       feedback.playPop();
-                      trackEvent("whatsapp_click", { placement: "roi_calculator_results" });
                     }}
                     className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition-transform hover:-translate-y-0.5 text-sm"
                   >
