@@ -8,6 +8,7 @@ import { servicesData } from "@/content/services";
 import { siteConfig } from "@/lib/site-config";
 import { ProtectedWhatsApp } from "@/components/ui/ProtectedContact";
 import { ServiceJsonLd } from "@/components/seo/JsonLd";
+import WhatsAppAutomationShowcase from "@/components/sections/WhatsAppAutomationShowcase";
 import {
   CheckCircle2,
   AlertCircle,
@@ -151,6 +152,11 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
           </div>
         </Container>
       </div>
+
+      {slug === "ai-business-automation" ? (
+        <WhatsAppAutomationShowcase />
+      ) : (
+        <>
 
       {/* Hero Header */}
       <section className="bg-gradient-to-b from-[#F0F8FF] to-white pt-12 pb-16 border-b border-slate-100">
@@ -378,6 +384,8 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
           </div>
         </Container>
       </section>
+        </>
+      )}
     </div>
   );
 }
