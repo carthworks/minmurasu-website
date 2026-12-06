@@ -5,10 +5,12 @@ import Link from "next/link";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import { ProtectedWhatsApp } from "@/components/ui/ProtectedContact";
+import PdfDeckSlideshow from "@/components/ui/PdfDeckSlideshow";
 import { siteConfig, getFaqSchema } from "@/lib/site-config";
 import {
+  AlertTriangle,
   ArrowRight,
-  Bot,
+  BellRing,
   Briefcase,
   Building2,
   CalendarCheck,
@@ -16,30 +18,35 @@ import {
   CheckCheck,
   CheckCircle2,
   Clock,
-  Factory,
+  Download,
+  FileText,
+  GitBranch,
   GraduationCap,
+  Inbox,
   Layers,
   Lock,
   MessageSquare,
   PackageCheck,
+  PlayCircle,
   RefreshCw,
-  Send,
+  Rocket,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
-  Truck,
+  Store,
+  Table2,
   Users,
   Webhook,
   Zap,
 } from "lucide-react";
 
-type ScenarioId = "cod" | "cart" | "clinic" | "lead";
+type ScenarioId = "lead" | "cod" | "clinic" | "realestate";
 
 interface ChatMessage {
   sender: "bot" | "user";
   time: string;
   title?: string;
   body: string;
+  attachment?: string;
   footer?: string;
   buttons?: { label: string; action: "confirm" | "alt" }[];
 }
@@ -51,26 +58,32 @@ interface Scenario {
   triggerLabel: string;
   contactName: string;
   contactSubtitle: string;
+  scoreLabel: string;
   initialMessages: ChatMessage[];
-  confirmReply: { userText: string; botText: string };
-  altReply: { userText: string; botText: string };
+  confirmReply: { userText: string; botText: string; attachment?: string; syncNote: string };
+  altReply: { userText: string; botText: string; attachment?: string; syncNote: string };
 }
 
 const SCENARIOS: Scenario[] = [
   {
     id: "lead",
-    tabLabel: "Lead Reply",
-    badge: "Any Business · Instant Reply",
-    triggerLabel: "Trigger: Website Form / Meta Lead Ad",
-    contactName: "Your Business · Official",
+    tabLabel: "Price List & Call",
+    badge: "Flagship Funnel · Score 50",
+    triggerLabel: "Trigger: Instagram Ad / Website Click",
+    contactName: "Your Business Official",
     contactSubtitle: "WhatsApp Business Account",
+    scoreLabel: "Lead Score: 50 · Hot",
     initialMessages: [
       {
+        sender: "user",
+        time: "10:01 AM",
+        body: "Hi, saw your Instagram ad. Can you share details?",
+      },
+      {
         sender: "bot",
-        time: "02:14 PM",
-        title: "Thanks for your enquiry!",
-        body: "Hi Ramesh, we received your enquiry from our website.\n\nWould you like our price list now, or a quick call with our team today?",
-        footer: "Lead saved to your CRM",
+        time: "10:01 AM",
+        body: "Hi Priya, thanks for your enquiry! Would you like our details now, or a quick call with our team?",
+        footer: "Replied in < 3 sec · FlowReach AI",
         buttons: [
           { label: "Send Price List", action: "confirm" },
           { label: "Book a Call", action: "alt" },
@@ -79,317 +92,357 @@ const SCENARIOS: Scenario[] = [
     ],
     confirmReply: {
       userText: "Send Price List",
+      attachment: "Price-List-2026.pdf · 1.2 MB",
       botText:
-        "Here's our latest price list (PDF). Our team has been alerted with your details — reply here anytime with questions.",
+        "Here are our latest packages. Ready to book a quick call? Reply with a time (e.g. Tomorrow 11 AM) and our team will confirm right here.",
+      syncNote: "PDF delivered · Lead Score 50 synced to MIN MURASU CRM",
     },
     altReply: {
       userText: "Book a Call",
       botText:
-        "Sure — our next free call slots are today 4:00 PM or tomorrow 11:00 AM. Tap a time and we'll confirm it on WhatsApp.",
+        "Great! Reply with your preferred day & time (e.g. Tomorrow 11 AM). We'll lock your slot and alert our team in Shared Inbox.",
+      syncNote: "Marked Needs Reply in Shared Inbox · CRM webhook fired",
     },
   },
   {
     id: "cod",
     tabLabel: "COD Confirm",
-    badge: "E-Commerce · RTO Reduction",
+    badge: "E-Commerce & D2C · Cut RTO",
     triggerLabel: "Trigger: New COD Order #MM-4821",
-    contactName: "Your Store · Official",
+    contactName: "Your Store Official",
     contactSubtitle: "WhatsApp Business Account",
+    scoreLabel: "COD Verified",
     initialMessages: [
       {
         sender: "bot",
-        time: "10:02 AM",
+        time: "02:14 PM",
         title: "Order #MM-4821 Received",
-        body: "Hi Arjun, thanks for ordering the Cotton Kurta Set (₹1,899 · Cash on Delivery).\n\nTap below to confirm your address so we can dispatch today.",
-        footer: "Automated via WhatsApp Business API",
+        body: "Hi Arjun, thanks for your COD order (₹1,899). Tap below to confirm your address for same-day dispatch — or update it in 1 tap.",
+        footer: "60m auto-reminder if unanswered",
         buttons: [
           { label: "Confirm Order", action: "confirm" },
-          { label: "Change Address", action: "alt" },
+          { label: "Update Address", action: "alt" },
         ],
       },
     ],
     confirmReply: {
       userText: "Confirm Order",
       botText:
-        "Confirmed! Order #MM-4821 is now marked Ready to Ship in your store. We'll send your live tracking link here as soon as the courier picks it up.",
+        "Confirmed! Order #MM-4821 is queued for dispatch. We'll send your tracking update here automatically once picked up.",
+      syncNote: "Order tagged COD_CONFIRMED · RTO risk reduced",
     },
     altReply: {
-      userText: "Change Address",
+      userText: "Update Address",
       botText:
-        "No problem — reply with your updated street address and PIN code, and our dispatch team will update Order #MM-4821 before packing.",
-    },
-  },
-  {
-    id: "cart",
-    tabLabel: "Cart Recovery",
-    badge: "E-Commerce · Revenue Recovery",
-    triggerLabel: "Trigger: Checkout Abandoned (30 min)",
-    contactName: "Your Store · Official",
-    contactSubtitle: "WhatsApp Business Account",
-    initialMessages: [
-      {
-        sender: "bot",
-        time: "04:18 PM",
-        title: "You left 1 item in your cart",
-        body: "Hi Priya, your Cold-Pressed Oil Combo (₹1,250) is still reserved in your cart.\n\nComplete checkout in 1 tap or ask us anything about delivery times in Chennai & Coimbatore.",
-        footer: "Opted-in checkout reminder",
-        buttons: [
-          { label: "Complete Checkout", action: "confirm" },
-          { label: "Ask a Question", action: "alt" },
-        ],
-      },
-    ],
-    confirmReply: {
-      userText: "Complete Checkout",
-      botText:
-        "Here is your pre-filled checkout link with your items saved. Your order ships same-day for orders placed before 5 PM.",
-    },
-    altReply: {
-      userText: "Ask a Question",
-      botText:
-        "Happy to help! Reply with your question and our AI assistant will answer right away — or connect you to our team.",
+        "Please reply with your corrected street address and PIN code — we'll update Order #MM-4821 before packing.",
+      syncNote: "Address update flagged in Shared Inbox",
     },
   },
   {
     id: "clinic",
     tabLabel: "Clinic Booking",
-    badge: "Healthcare · Cut No-Shows",
-    triggerLabel: "Trigger: 24h Appointment Reminder",
+    badge: "Clinics & Diagnostics",
+    triggerLabel: "Trigger: Treatment Enquiry / QR Scan",
     contactName: "City Care Clinic",
     contactSubtitle: "WhatsApp Business Account",
+    scoreLabel: "Slot Captured",
     initialMessages: [
       {
         sender: "bot",
-        time: "09:00 AM",
-        title: "Appointment Reminder",
-        body: "Hello Karthik, reminder for your consultation tomorrow at 11:30 AM (RS Puram branch).\n\nPlease confirm your slot or reschedule in one tap.",
-        footer: "Reply STOP to opt out",
+        time: "09:10 AM",
+        title: "Appointment & Fee Guide",
+        body: "Hello Karthik, welcome to City Care Clinic. Would you like our treatment & fee guide PDF, or book a consultation slot?",
+        footer: "Reply STOP to opt out anytime",
         buttons: [
-          { label: "Confirm Visit", action: "confirm" },
-          { label: "Reschedule Slot", action: "alt" },
+          { label: "Get Fee Guide PDF", action: "confirm" },
+          { label: "Book Consultation", action: "alt" },
         ],
       },
     ],
     confirmReply: {
-      userText: "Confirm Visit",
+      userText: "Get Fee Guide PDF",
+      attachment: "Treatment-Fee-Guide.pdf · 840 KB",
       botText:
-        "Thank you! Your 11:30 AM slot is confirmed. We've updated reception and will share our Google Maps location 2 hours before your visit.",
+        "Shared above! Reply with your preferred visit slot (Morning / Evening) and reception will confirm immediately.",
+      syncNote: "Lead logged · Reception alerted in Shared Inbox",
     },
     altReply: {
-      userText: "Reschedule Slot",
+      userText: "Book Consultation",
       botText:
-        "Sure — tomorrow's open slots are 4:00 PM or 5:30 PM. Reply with your preferred time and we'll move your booking automatically.",
+        "Tomorrow's open slots are 11:30 AM or 5:00 PM. Reply with your preferred time and we'll send your confirmation + reminder.",
+      syncNote: "Appointment request synced to reception desk",
+    },
+  },
+  {
+    id: "realestate",
+    tabLabel: "Site Visit",
+    badge: "Real Estate & Builders",
+    triggerLabel: "Trigger: Meta Click-to-WhatsApp Ad",
+    contactName: "Prime Homes Official",
+    contactSubtitle: "WhatsApp Business Account",
+    scoreLabel: "BHK & Budget Qualified",
+    initialMessages: [
+      {
+        sender: "bot",
+        time: "06:42 PM",
+        title: "Project Brochure & Floor Plans",
+        body: "Hi Ramesh, thanks for your interest in our 3BHK Villas. Tap below to receive the brochure PDF or schedule a guided weekend site visit.",
+        footer: "24/7 Instant Reply · FlowReach AI",
+        buttons: [
+          { label: "Send Brochure PDF", action: "confirm" },
+          { label: "Book Site Visit", action: "alt" },
+        ],
+      },
+    ],
+    confirmReply: {
+      userText: "Send Brochure PDF",
+      attachment: "Villa-FloorPlans-2026.pdf · 2.4 MB",
+      botText:
+        "Brochure attached! Are you looking for a 3BHK or 4BHK unit? Share your preferred weekend slot for a guided site visit.",
+      syncNote: "Brochure sent · Qualified lead pushed to CRM",
+    },
+    altReply: {
+      userText: "Book Site Visit",
+      botText:
+        "We have guided site-visit slots on Saturday 11 AM and Sunday 4 PM. Reply with your choice and your advisor will confirm.",
+      syncNote: "Advisor notified · Score 50 Hot Lead",
     },
   },
 ];
 
-const WORKFLOW_CARDS = [
+const REVENUE_LEAKS = [
   {
-    icon: PackageCheck,
-    tag: "E-Commerce",
-    title: "Instant Order & COD Confirmations",
+    num: "01",
+    title: "Slow Replies Kill Buying Intent",
     description:
-      "Send personalized WhatsApp confirmations the second an order is placed. Verify Cash-on-Delivery buyers with one-tap Confirm/Cancel buttons to cut Return-to-Origin (RTO) losses.",
+      "Leads messaging after 7 PM or during busy hours wait hours for a reply — by then, they have already messaged two competitors.",
   },
   {
-    icon: ShoppingBag,
-    tag: "Conversion",
-    title: "Abandoned Cart Recovery",
+    num: "02",
+    title: "Zero Follow-Up Discipline",
     description:
-      "Automatically message opted-in shoppers who drop off at checkout with their saved cart link and a direct reply path — recovering orders that email reminders miss.",
+      "80% of sales happen after the 2nd–4th touchpoint, yet busy sales teams rarely follow up with enquiries that stopped replying.",
   },
   {
-    icon: Truck,
-    tag: "Post-Purchase",
-    title: "Live Shipping & Status Updates",
+    num: "03",
+    title: "Repetitive Manual Copy-Pasting",
     description:
-      "Trigger real-time dispatch, courier tracking, out-for-delivery, and invoice PDF notifications automatically from Shopify, WooCommerce, Shiprocket, or your ERP.",
-  },
-  {
-    icon: CalendarCheck,
-    tag: "Clinics & Services",
-    title: "Appointment Reminders & Rescheduling",
-    description:
-      "Confirm bookings immediately and send 24-hour and 2-hour WhatsApp reminders with one-tap reschedule buttons so calendars stay full and reception spends less time calling.",
-  },
-  {
-    icon: Bot,
-    tag: "AI + CRM",
-    title: "24/7 AI Lead Qualification & Routing",
-    description:
-      "Reply to website, Google Ads, and Meta Lead Form enquiries within seconds — then qualify intent, tag the lead in your CRM, and alert sales. The AI answers only from your approved prices and documents, and hands over to your team when unsure.",
-  },
-  {
-    icon: Users,
-    tag: "Team Ops",
-    title: "Compliant Broadcasts & Shared Inbox",
-    description:
-      "Run Meta-approved repeat-order or seasonal campaigns to opted-in lists, with instant human handover into a shared team inbox whenever a buyer asks a custom question.",
+      "Staff waste hours every day sending the same price lists, brochures, and location pins to unqualified window-shoppers.",
   },
 ];
 
-const PIPELINE_STEPS = [
+const SOLUTION_CARDS = [
+  {
+    icon: Zap,
+    tag: "Instant Engagement",
+    title: "Interactive Guided Replies",
+    description:
+      "Greets leads by name in under 3 seconds with tap-friendly buttons (Price List, Book a Call, Talk to Team) — zero typing friction.",
+  },
+  {
+    icon: FileText,
+    tag: "Document Delivery",
+    title: "Auto-Send PDFs & Catalogues",
+    description:
+      "Instantly delivers your latest price list, brochure, or course syllabus PDF directly inside WhatsApp the moment a customer asks.",
+  },
+  {
+    icon: Clock,
+    tag: "Smart Nurturing",
+    title: "Automated Follow-Up Timers",
+    description:
+      "If a prospect stops replying, FlowReach automatically sends a polite reminder after 60–120 minutes — using approved Meta templates after 24h.",
+  },
+  {
+    icon: Webhook,
+    tag: "Real-Time CRM Sync",
+    title: "Instant CRM & Webhook Sync",
+    description:
+      "Automatically pushes qualified leads, scores, call slots, and opt-outs to MIN MURASU CRM, HubSpot, Zoho, or n8n via signed webhooks.",
+  },
+  {
+    icon: Inbox,
+    tag: "Human Takeover",
+    title: "Shared Team Inbox",
+    description:
+      "Customers can type “agent” anytime to reach a human. Your team replies from one shared inbox and hands back to automation with 1 click.",
+  },
+  {
+    icon: GitBranch,
+    tag: "Zero Code Edits",
+    title: "Visual Workflow Editor",
+    description:
+      "Customize messages, buttons, scores, and follow-up timers anytime with immutable versioning and safe 1-click rollback.",
+  },
+];
+
+const FOUR_STEPS = [
   {
     step: "01",
-    title: "Event Trigger",
-    subtitle: "Store, form, ad lead, or booking",
+    title: "Lead Enters",
+    pill: "Instagram · Google · QR",
     description:
-      "A customer places an order, submits your website form, replies to an ad, or books a slot. Your system notifies the workflow instantly — no manual exports.",
-    sample: "Example: New enquiry or order → WhatsApp flow starts",
-    icon: Webhook,
+      "Prospects click your Meta Click-to-WhatsApp Ad, Google Ad, website widget, or in-store QR code and send a message.",
   },
   {
     step: "02",
-    title: "Template & AI Logic",
-    subtitle: "Meta-approved templates + verified facts",
+    title: "Auto-Qualify",
+    pill: "Buttons · PDFs · Scoring",
     description:
-      "Our automation workflow checks opt-in consent, maps order or enquiry fields into your approved WhatsApp template, and applies strict business rules.",
-    sample: "Example: Opt-in checked → approved template filled with name & details",
-    icon: Layers,
+      "FlowReach sends interactive buttons, delivers your PDF brochure/price list, and asks key qualifying questions automatically.",
   },
   {
     step: "03",
-    title: "WhatsApp Delivery & CRM Sync",
-    subtitle: "Two-way button replies write back live",
+    title: "Smart Follow-Up",
+    pill: "60m / 120m / 24h+",
     description:
-      "The message arrives on WhatsApp within seconds. When the customer taps Confirm, Reschedule, or replies, your store, CRM, or Google Sheet updates automatically.",
-    sample: "Example: Customer taps “Confirm” → CRM updated, team notified",
-    icon: Send,
+      "Non-responders receive timed reminder nudges (and approved Meta templates after 24 hours) — recovering leads automatically.",
+  },
+  {
+    step: "04",
+    title: "Team Closes & CRM Sync",
+    pill: "Shared Inbox · CRM Sync",
+    description:
+      "Qualified leads & bookings appear in your Shared Inbox and sync automatically to MIN MURASU CRM (or n8n/Zoho/HubSpot) with 1-click chat links.",
   },
 ];
 
-const INTEGRATION_GROUPS = [
-  { group: "Messaging", tools: ["WhatsApp Business Cloud API (Meta)"] },
-  { group: "Commerce", tools: ["Shopify", "WooCommerce", "Shiprocket"] },
-  { group: "CRM & Sheets", tools: ["Zoho CRM", "HubSpot", "LeadSquared", "Google Sheets", "Airtable"] },
-  { group: "Websites & Forms", tools: ["Next.js", "WordPress", "Custom web forms"] },
-  { group: "Payments", tools: ["Razorpay", "Stripe"] },
-  { group: "Automation & Tracking", tools: ["n8n", "Make", "Webhooks", "GA4", "Meta Conversions API"] },
-];
-
-const INDUSTRIES = [
-  { icon: ShoppingBag, name: "E-commerce & D2C", flows: "COD confirmation · Cart recovery · Shipping updates" },
-  { icon: CalendarCheck, name: "Clinics & Diagnostics", flows: "Appointment reminders · Rescheduling · Report-ready alerts" },
-  { icon: Building2, name: "Real Estate", flows: "Enquiry replies · Brochure delivery · Site-visit booking" },
-  { icon: GraduationCap, name: "Education & Coaching", flows: "Admission enquiries · Demo-class booking · Fee reminders" },
-  { icon: Briefcase, name: "Services & Local Business", flows: "Booking confirmations · Payment reminders · Review requests" },
-  { icon: Factory, name: "B2B & Manufacturing", flows: "Lead qualification · Quote follow-ups · Dealer updates" },
-];
-
-const GO_LIVE_STEPS = [
-  { when: "Days 1–2", title: "Discovery & Meta setup", text: "We map your triggers, verify your Meta Business account and connect your WhatsApp number." },
-  { when: "Days 3–5", title: "Templates approved", text: "We write your message templates and submit them for Meta approval." },
-  { when: "Days 6–10", title: "Build & test", text: "Workflows, AI answers and CRM or Sheets sync are built and tested with your team." },
-  { when: "Go live", title: "Launch & handover", text: "Live on your own number, with team training and full documentation." },
-];
-
-const COMPLIANCE_POINTS = [
-  { icon: CheckCircle2, title: "Opt-in only", text: "Marketing messages go only to customers who agreed to hear from you." },
-  { icon: ShieldCheck, title: "STOP honoured instantly", text: "Opt-outs are recorded and respected automatically." },
-  { icon: Lock, title: "Your number, your data", text: "Your WhatsApp account, templates and customer data stay under your company." },
-  { icon: Users, title: "Consent records kept", text: "Consent logs and data handling designed around India's DPDP Act 2023." },
-];
-
-const PLANS = [
+const INDUSTRY_PACKS = [
   {
-    label: "Single Workflow",
-    name: "Starter Flow",
-    blurb: "Get one WhatsApp workflow live fast — lead reply, order confirmation, or appointment reminder.",
-    setup: "₹14,999",
-    monthly: "Optional care ₹2,999/mo",
-    featured: false,
-    items: [
-      "Official WhatsApp Business API onboarding",
-      "1 workflow, up to 3 Meta-approved templates",
-      "Google Sheets or webhook sync",
-      "Live in 1–2 weeks",
-      "100% ownership, handover & documentation",
-    ],
-    cta: "Book Free 30-Min Demo",
+    icon: CalendarCheck,
+    industry: "Clinics & Diagnostics",
+    funnel: "Appointment Booking Funnel",
+    description:
+      "Shares treatment & fee guides, captures consultation type and preferred visit slot, and alerts reception for instant confirmation.",
   },
   {
-    label: "Most Popular",
-    name: "Growth Automation",
-    blurb: "Automate your main customer journeys with an AI assistant trained on your FAQs and prices.",
-    setup: "₹34,999",
-    monthly: "+ ₹7,999/mo",
-    featured: true,
-    items: [
-      "Up to 4 workflows, up to 10 templates",
-      "AI assistant limited to your approved FAQs & prices",
-      "Google Sheets + 1 CRM sync",
-      "Human handover to your team",
-      "Monthly report, fixes & template updates",
-    ],
-    cta: "Book Free 30-Min Demo",
+    icon: PackageCheck,
+    industry: "E-Commerce & D2C",
+    funnel: "COD Order Confirmation",
+    description:
+      "Slashes RTO losses with one-tap COD confirmation, address correction capture, cancellation reason logging, and 60m reminders.",
   },
   {
-    label: "Done For You",
-    name: "Managed Automation",
-    blurb: "We run and improve your WhatsApp automation and campaigns every month.",
-    setup: "From ₹49,999",
-    monthly: "+ from ₹24,999/mo",
-    featured: false,
-    items: [
-      "Unlimited workflows & templates",
-      "AI assistant with monthly tuning",
-      "Custom CRM & system integrations (scoped)",
-      "Opt-in campaigns planned & run for you",
-      "Fortnightly optimisation reviews",
-    ],
-    cta: "Talk to Us",
+    icon: Building2,
+    industry: "Real Estate & Builders",
+    funnel: "Inquiry to Site Visit",
+    description:
+      "Delivers project brochures & floor plans, qualifies BHK/budget range, and schedules guided site visits with advisor alerts.",
+  },
+  {
+    icon: GraduationCap,
+    industry: "Education & Coaching",
+    funnel: "Course to Counseling",
+    description:
+      "Sends syllabus & fee PDFs, identifies target course or exam, and books 10-minute counseling sessions with academic advisors.",
+  },
+  {
+    icon: Briefcase,
+    industry: "B2B & SaaS",
+    funnel: "Lead to Demo Qualification",
+    description:
+      "Shares product decks, qualifies company & team size, books live demo slots, and routes high-value prospects to sales reps.",
+  },
+  {
+    icon: Store,
+    industry: "Local & Service Businesses",
+    funnel: "Instant Lead Reply",
+    description:
+      "Our flagship starter funnel for salons, agencies, interiors, and consultants — price list delivery, call booking, and follow-up nudges.",
+  },
+];
+
+const PLATFORM_MODULES = [
+  {
+    num: "01",
+    icon: BellRing,
+    badge: "Needs Reply Alerts",
+    title: "Shared Inbox & Live Handover",
+    description:
+      "See every WhatsApp conversation in one place. Conversations needing human help are highlighted immediately. Replying pauses automation; clicking Hand back resumes it.",
+  },
+  {
+    num: "02",
+    icon: Table2,
+    badge: "Auto-Scored",
+    title: "Built-In Leads & Scoring Table",
+    description:
+      "Track every enquiry's status (Active, Handover, Done, Opted Out), funnel step, lead score, source attribution, and captured fields like preferred call slot or budget.",
+  },
+  {
+    num: "03",
+    icon: Layers,
+    badge: "Versioned",
+    title: "Visual Workflow Editor",
+    description:
+      "Switch industry templates, edit message copy, update buttons, adjust follow-up timing, and publish new versions safely — with 1-click rollback to any previous version.",
+  },
+  {
+    num: "04",
+    icon: Users,
+    badge: "Live Sync + Mobile",
+    title: "CRM Webhooks, Simulator & Mobile UX",
+    description:
+      "Push leads in real time to MIN MURASU CRM or n8n with 1-click test delivery, preview journeys safely in Simulator, and manage chats from a mobile-ready workspace.",
+  },
+];
+
+const LAUNCH_TIMELINE = [
+  {
+    days: "DAYS 1–2",
+    title: "Discovery & Blueprint",
+    description:
+      "Map your offers, FAQs, price PDFs, and lead qualification questions.",
+  },
+  {
+    days: "DAYS 3–4",
+    title: "Meta API & Templates",
+    description:
+      "Connect official WhatsApp Cloud API and approve follow-up templates.",
+  },
+  {
+    days: "DAYS 5–6",
+    title: "Simulator QA & Training",
+    description:
+      "Test every button, PDF, handover, and opt-out path with your team.",
+  },
+  {
+    days: "DAY 7",
+    title: "Live Launch",
+    description:
+      "Connect ads & website — watch leads qualify & book automatically.",
   },
 ];
 
 const AUTOMATION_FAQS = [
   {
-    q: "Do you use the official Meta WhatsApp Business API?",
-    a: "Yes. We build only on the official Meta WhatsApp Business Cloud API (or approved BSPs), with Meta-approved templates and explicit opt-in consent — never unofficial tools that risk getting your number banned.",
+    question: "Does FlowReach AI use the official Meta WhatsApp Cloud API?",
+    answer:
+      "Yes. FlowReach AI runs strictly on Meta's official WhatsApp Cloud API — never unofficial scraping tools that risk permanent number bans. The 24-hour customer service window, approved utility templates, and STOP/START opt-out rules are enforced automatically.",
   },
   {
-    q: "What does WhatsApp itself charge per message?",
-    a: "Meta charges per delivered message, based on the message type and the customer's country. Marketing messages cost more than utility messages such as order or appointment updates. Meta bills these fees directly to your own account; we share an estimate for your volumes during the demo.",
+    question: "How does human takeover work when a buyer wants to talk to our team?",
+    answer:
+      "Customers can tap “Talk to Team” or type “agent” anytime. The conversation is immediately highlighted in your Shared Inbox. The moment your team replies, automation pauses — and clicking Hand Back resumes the workflow in one click.",
   },
   {
-    q: "Can the AI assistant make up answers or quote wrong prices?",
-    a: "It is designed not to. The AI answers only from your approved knowledge base and price list. Anything it cannot answer confidently — custom pricing, medical advice, unusual requests — is handed over to your team.",
+    question: "Can FlowReach AI sync leads with MIN MURASU CRM, Zoho, HubSpot, or n8n?",
+    answer:
+      "Yes. Qualified leads, lead scores, preferred call slots, and opt-outs are pushed in real time via HMAC-SHA256 signed webhooks to MIN MURASU CRM, HubSpot, Zoho, Google Sheets, or n8n.",
   },
   {
-    q: "How long does setup take?",
-    a: "Most single workflows go live in 1–2 weeks. The main wait is Meta's review of your business account and message templates.",
-  },
-  {
-    q: "Can we connect this to Shopify, WooCommerce, Zoho, or our existing website?",
-    a: "Yes. Any platform that supports webhooks or REST APIs — including Shopify, WooCommerce, Next.js, WordPress, Zoho CRM, HubSpot, LeadSquared, and Google Sheets — can trigger and receive two-way WhatsApp updates.",
-  },
-  {
-    q: "Do the messages work in Tamil and other languages?",
-    a: "Yes. Templates and AI replies can be set up in English, Tamil, and other languages WhatsApp supports.",
-  },
-  {
-    q: "Can I keep using the WhatsApp Business app on my phone?",
-    a: "In many cases, yes. Meta's coexistence option lets an existing WhatsApp Business app number connect to the API while you keep chatting from the app. We confirm eligibility for your number during setup.",
-  },
-  {
-    q: "What if WhatsApp limits or blocks my number?",
-    a: "Limits usually follow spam reports. We protect your number with opt-in-only lists, sending caps, quiet hours, and quality-rating checks, and pause campaigns if quality drops.",
-  },
-  {
-    q: "Who owns the WhatsApp Business Account, number, and workflows?",
-    a: "You do. Your Meta Business Manager, WhatsApp number, approved templates, and automation workflows are set up under your company's ownership with full documentation and team handover.",
-  },
-  {
-    q: "Is there a lock-in contract?",
-    a: "No. Because you own the account, number, templates, and workflows, you can move or stop at any time.",
+    question: "How long does it take to go live, and how are Meta fees billed?",
+    answer:
+      "We go from discovery to live automated funnel in 7 days (blueprint, Meta Cloud API & template approval, simulator QA, and launch). Meta WhatsApp conversation fees are billed transparently at actuals with zero markup.",
   },
 ];
 
-const FAQ_SCHEMA = getFaqSchema(AUTOMATION_FAQS.map((f) => ({ question: f.q, answer: f.a })));
-
 export default function WhatsAppAutomationShowcase() {
   const [activeScenarioId, setActiveScenarioId] = useState<ScenarioId>("lead");
-  const [selectedAction, setSelectedAction] = useState<"confirm" | "alt" | null>(null);
-  const [activePipelineStep, setActivePipelineStep] = useState(0);
+  const [selectedAction, setSelectedAction] = useState<"confirm" | "alt" | null>(
+    null
+  );
+  const [activeStep, setActiveStep] = useState(0);
 
   const scenario =
     SCENARIOS.find((s) => s.id === activeScenarioId) ?? SCENARIOS[0];
@@ -406,9 +459,16 @@ export default function WhatsAppAutomationShowcase() {
         ? scenario.altReply
         : null;
 
+  const faqSchema = getFaqSchema(AUTOMATION_FAQS);
+
   return (
     <div>
-      {/* 1. Hero Section with Live Interactive WhatsApp Simulator */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+
+      {/* SLIDE 1 + SLIDE 4: Hero + Real-Time Interactive Simulator */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#F0F8FF] via-white to-white pt-10 pb-16 sm:pt-14 sm:pb-24 border-b border-slate-100">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -416,29 +476,33 @@ export default function WhatsAppAutomationShowcase() {
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-extrabold text-emerald-800">
                 <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />
-                <span>WhatsApp Business API · AI Workflow Automation</span>
+                <span>Introducing FlowReach AI · Official Meta WhatsApp Cloud API</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0D2040] tracking-tight leading-[1.1]">
-                Automate Every WhatsApp Enquiry, Confirmation &amp; Follow-Up.
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0D2040] tracking-tight leading-[1.08]">
+                Turn Every WhatsApp Enquiry Into a Qualified Customer —{" "}
+                <span className="text-[#0082CA]">Automatically.</span>
               </h1>
 
               <p className="text-base sm:text-lg text-[#475569] leading-relaxed">
-                Reply to every enquiry within seconds, confirm orders and appointments,
-                send reminders, and follow up automatically — on the official WhatsApp
-                Business API, connected to your website, store, and CRM.
+                Instant 24/7 replies, interactive price lists &amp; brochures,
+                automated follow-up nudges, lead scoring, and seamless human
+                handover — built specifically for high-growth businesses.
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-                <Button href="/book" variant="orange" size="lg" className="justify-center">
-                  <span>Book Free 30-Min Demo</span>
+                <Button
+                  href="/book"
+                  variant="orange"
+                  size="lg"
+                  className="justify-center"
+                >
+                  <span>Book Free 15-Min Live Demo</span>
                   <ArrowRight className="w-4 h-4 ml-1.5" />
                 </Button>
                 <ProtectedWhatsApp
-                  source="ai_automation_hero"
-                  message={siteConfig.whatsapp.messages.service(
-                    "WhatsApp & AI Business Automation"
-                  )}
+                  source="flowreach_hero"
+                  message="Hello MIN MURASU, I'd like a live 15-minute walkthrough of FlowReach AI WhatsApp Automation."
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm px-6 py-3.5 transition-colors shadow-sm"
                 >
                   <MessageSquare className="w-4 h-4" />
@@ -446,35 +510,41 @@ export default function WhatsAppAutomationShowcase() {
                 </ProtectedWhatsApp>
               </div>
 
-              {/* Grounded Trust Pillars */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-200/80">
-                {[
-                  { icon: ShieldCheck, label: "Official Meta API" },
-                  { icon: Clock, label: "Instant Replies" },
-                  { icon: Zap, label: "CRM & Sheets Sync" },
-                  { icon: CheckCircle2, label: "100% Ownership" },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.label}
-                      className="flex items-center gap-2 text-xs font-bold text-[#0D2040]"
-                    >
-                      <Icon className="w-4 h-4 text-[#0082CA] shrink-0" />
-                      <span>{item.label}</span>
-                    </div>
-                  );
-                })}
+              {/* Slide 1 Key Stats */}
+              <div className="grid grid-cols-3 gap-3 pt-4 border-t border-slate-200/80">
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-2xs">
+                  <p className="text-xl sm:text-2xl font-black text-[#0D2040]">
+                    &lt; 3 sec
+                  </p>
+                  <p className="text-[11px] text-[#475569] leading-snug mt-0.5">
+                    Automated first response, 24/7
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-2xs">
+                  <p className="text-xl sm:text-2xl font-black text-[#0082CA]">
+                    98%
+                  </p>
+                  <p className="text-[11px] text-[#475569] leading-snug mt-0.5">
+                    WhatsApp open rate vs 20% email
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-2xs">
+                  <p className="text-xl sm:text-2xl font-black text-[#F58220]">
+                    7 Days
+                  </p>
+                  <p className="text-[11px] text-[#475569] leading-snug mt-0.5">
+                    Discovery to live sales funnel
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Right Interactive Phone Preview */}
+            {/* Right Interactive Simulator */}
             <div className="lg:col-span-6">
               <div className="rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-xl">
-                {/* Scenario Switcher */}
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                   <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                    Interactive Preview · Tap a flow
+                    Real-Time Customer Experience · Tap a button
                   </span>
                   <button
                     type="button"
@@ -486,7 +556,7 @@ export default function WhatsAppAutomationShowcase() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-3.5">
                   {SCENARIOS.map((s) => (
                     <button
                       key={s.id}
@@ -503,7 +573,6 @@ export default function WhatsAppAutomationShowcase() {
                   ))}
                 </div>
 
-                {/* Trigger Pill */}
                 <div className="mb-3 flex items-center justify-between rounded-xl bg-[#F0F8FF] border border-[#BAE6FD] px-3 py-2 text-[11px]">
                   <span className="font-mono font-bold text-[#0D2040]">
                     {scenario.triggerLabel}
@@ -513,13 +582,12 @@ export default function WhatsAppAutomationShowcase() {
                   </span>
                 </div>
 
-                {/* WhatsApp Chat Frame */}
+                {/* WhatsApp Frame */}
                 <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-inner">
-                  {/* WhatsApp Top Bar */}
                   <div className="bg-[#075E54] text-white px-4 py-3 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-black text-xs">
-                        M
+                        MM
                       </div>
                       <div>
                         <p className="text-xs font-bold leading-tight flex items-center gap-1">
@@ -532,79 +600,98 @@ export default function WhatsAppAutomationShowcase() {
                       </div>
                     </div>
                     <span className="text-[10px] font-mono bg-white/15 px-2 py-0.5 rounded-full">
-                      Automated
+                      {scenario.scoreLabel}
                     </span>
                   </div>
 
-                  {/* Chat Canvas */}
-                  <div className="bg-[#ECE5DD] p-4 space-y-3 min-h-[280px]">
-                    {scenario.initialMessages.map((msg, i) => (
-                      <div key={i} className="max-w-[90%]">
-                        <div className="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-xs text-xs text-slate-800 space-y-2">
-                          {msg.title && (
-                            <p className="font-extrabold text-[#0D2040] text-[13px]">
-                              {msg.title}
-                            </p>
-                          )}
-                          <p className="whitespace-pre-line leading-relaxed text-slate-700">
-                            {msg.body}
-                          </p>
-                          <div className="flex items-center justify-between pt-1 text-[10px] text-slate-400">
-                            <span>{msg.footer}</span>
-                            <span>{msg.time}</span>
+                  <div className="bg-[#ECE5DD] p-4 space-y-2.5 min-h-[290px]">
+                    {scenario.initialMessages.map((msg, i) =>
+                      msg.sender === "user" ? (
+                        <div key={i} className="flex justify-end">
+                          <div className="bg-[#DCF8C6] rounded-2xl rounded-tr-sm px-3.5 py-2 shadow-xs text-xs text-slate-800 max-w-[85%]">
+                            <p>{msg.body}</p>
+                            <span className="block text-right text-[10px] text-slate-500 mt-0.5">
+                              {msg.time}
+                            </span>
                           </div>
                         </div>
-
-                        {msg.buttons && (
-                          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                            {msg.buttons.map((btn) => {
-                              const isPicked = selectedAction === btn.action;
-                              return (
-                                <button
-                                  key={btn.label}
-                                  type="button"
-                                  onClick={() => setSelectedAction(btn.action)}
-                                  className={`rounded-xl py-2 px-3 text-xs font-bold border transition-all cursor-pointer ${
-                                    isPicked
-                                      ? "bg-[#075E54] text-white border-[#075E54]"
-                                      : "bg-white text-[#0082CA] border-slate-200 hover:bg-sky-50"
-                                  }`}
-                                >
-                                  {btn.label}
-                                </button>
-                              );
-                            })}
+                      ) : (
+                        <div key={i} className="max-w-[90%]">
+                          <div className="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-xs text-xs text-slate-800 space-y-2">
+                            {msg.title && (
+                              <p className="font-extrabold text-[#0D2040] text-[13px]">
+                                {msg.title}
+                              </p>
+                            )}
+                            <p className="whitespace-pre-line leading-relaxed text-slate-700">
+                              {msg.body}
+                            </p>
+                            <div className="flex items-center justify-between pt-1 text-[10px] text-slate-400">
+                              <span>{msg.footer}</span>
+                              <span>{msg.time}</span>
+                            </div>
                           </div>
-                        )}
-                      </div>
-                    ))}
+
+                          {msg.buttons && (
+                            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                              {msg.buttons.map((btn) => {
+                                const isPicked = selectedAction === btn.action;
+                                return (
+                                  <button
+                                    key={btn.label}
+                                    type="button"
+                                    onClick={() => setSelectedAction(btn.action)}
+                                    className={`rounded-xl py-2 px-3 text-xs font-bold border transition-all cursor-pointer ${
+                                      isPicked
+                                        ? "bg-[#075E54] text-white border-[#075E54]"
+                                        : "bg-white text-[#0082CA] border-slate-200 hover:bg-sky-50"
+                                    }`}
+                                  >
+                                    {btn.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    )}
 
                     {activeReply ? (
                       <>
-                        {/* Customer Tap Reply */}
                         <div className="flex justify-end">
                           <div className="bg-[#DCF8C6] rounded-2xl rounded-tr-sm px-3.5 py-2 shadow-xs text-xs text-slate-800 inline-flex items-end gap-2">
-                            <span className="font-semibold">{activeReply.userText}</span>
+                            <span className="font-semibold">
+                              {activeReply.userText}
+                            </span>
                             <CheckCheck className="w-3.5 h-3.5 text-[#0082CA] shrink-0" />
                           </div>
                         </div>
-                        {/* Instant Automated Follow-up */}
                         <div className="max-w-[90%]">
-                          <div className="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-xs text-xs text-slate-700 leading-relaxed">
+                          <div className="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-xs text-xs text-slate-700 space-y-2 leading-relaxed">
+                            {activeReply.attachment && (
+                              <div className="flex items-center gap-2 rounded-xl bg-slate-100 border border-slate-200 px-3 py-2 text-[11px] font-bold text-[#0D2040]">
+                                <FileText className="w-4 h-4 text-[#F58220] shrink-0" />
+                                <span>{activeReply.attachment}</span>
+                              </div>
+                            )}
                             <p>{activeReply.botText}</p>
-                            <div className="mt-1.5 flex items-center justify-between text-[10px] text-emerald-700 font-semibold">
+                            <div className="pt-1 flex items-center justify-between text-[10px] text-emerald-700 font-semibold">
                               <span className="inline-flex items-center gap-1">
                                 <Check className="w-3 h-3" />
-                                Synced to CRM / Store
+                                {activeReply.syncNote}
                               </span>
-                              <span className="text-slate-400 font-normal">Just now</span>
+                              <span className="text-slate-400 font-normal">
+                                Just now
+                              </span>
                             </div>
                           </div>
                         </div>
                       </>
                     ) : (
-                      <p className="text-[11px] text-center text-slate-500 pt-2">
-                        Tap a button above to test the instant two-way WhatsApp reply
+                      <p className="text-[11px] text-center text-slate-500 pt-1">
+                        Tap a button above to test the instant guided reply &amp;
+                        PDF delivery
                       </p>
                     )}
                   </div>
@@ -615,45 +702,381 @@ export default function WhatsAppAutomationShowcase() {
         </Container>
       </section>
 
-      {/* 2. Core WhatsApp Automation Workflows */}
-      <section className="py-16 sm:py-24 bg-white">
+      {/* LIVE DEMO VIDEO (536x720 portrait) + INTERACTIVE SLIDESHOW DECK */}
+      <section
+        id="workflow-demo"
+        className="py-16 sm:py-20 bg-[#0D2040] text-white border-b border-slate-800"
+      >
+        <Container>
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#FDBA74] mb-2">
+                <PlayCircle className="w-4 h-4 text-[#F58220]" />
+                <span>FlowReach AI · Live Walkthrough &amp; Client Deck</span>
+              </span>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">
+                Watch the WhatsApp Workflow in Action
+              </h2>
+              <p className="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed">
+                See an actual FlowReach AI conversation from ad click to guided
+                buttons, PDF delivery, and CRM handover — or browse the 10-slide
+                sales deck right in your browser.
+              </p>
+            </div>
+            <a
+              href="/docs/FlowReach-AI-Sales-Deck.pdf"
+              download="FlowReach-AI-Sales-Deck.pdf"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 hover:bg-white/15 px-4 py-2.5 text-xs font-bold text-white transition-colors shrink-0"
+            >
+              <Download className="w-4 h-4 text-[#F58220]" />
+              <span>Download Sales Deck (PDF)</span>
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            {/* Portrait 536x720 Video Player */}
+            <div className="lg:col-span-5 flex justify-center">
+              <div className="w-full max-w-[330px] rounded-3xl overflow-hidden border border-white/15 bg-[#08152B] shadow-2xl flex flex-col">
+                <div className="relative aspect-[536/720] w-full bg-black">
+                  <video
+                    src="/video/flowReachAi_whatsapp-demo.mp4"
+                    controls
+                    preload="metadata"
+                    playsInline
+                    className="w-full h-full object-contain"
+                  >
+                    Your browser does not support embedded MP4 playback.{" "}
+                    <a
+                      href="/video/flowReachAi_whatsapp-demo.mp4"
+                      className="underline text-[#F58220]"
+                    >
+                      Download the demo video
+                    </a>
+                    .
+                  </video>
+                </div>
+                <div className="px-4 py-3 bg-[#12294F] border-t border-white/10 text-center">
+                  <p className="text-xs font-semibold text-white">
+                    FlowReach AI — WhatsApp Workflow Demo
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Official Meta Cloud API · Auto-Triage &amp; CRM Sync
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* FlowReach AI Sales Deck Card */}
+            <div className="lg:col-span-7 rounded-3xl border border-white/15 bg-white/5 backdrop-blur-xs p-6 sm:p-8 flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-[#F58220]/15 border border-[#F58220]/40 text-[#F58220] flex items-center justify-center">
+                  <FileText className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-sky-300">
+                    10-Slide Interactive Presentation
+                  </span>
+                  <h3 className="mt-1 text-xl sm:text-2xl font-black text-white">
+                    FlowReach AI Client Sales Deck
+                  </h3>
+                </div>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Share with your founders or sales leads: covers the 60%+ lead
+                  leak, 4-step automation flow, 6 ready-to-launch industry packs,
+                  Meta compliance &amp; AES-256 security, packages, and 7-day
+                  launch plan.
+                </p>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-200 pt-1">
+                  {[
+                    "Real-time customer experience & Score 50 alerts",
+                    "6 tailored industry funnel blueprints",
+                    "Meta 24h window, STOP/START & AES-256 security",
+                    "Starter, Growth & Enterprise Managed packages",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#25D366] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-6 pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <PdfDeckSlideshow
+                  pdfUrl="/docs/FlowReach-AI-Sales-Deck.pdf"
+                  title="FlowReach AI — Client Sales Deck"
+                  downloadFileName="FlowReach-AI-Sales-Deck.pdf"
+                  triggerLabel="Preview Deck in Browser"
+                  triggerClassName="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F58220] hover:bg-[#e07116] text-white font-bold text-sm px-5 py-3 transition-colors shadow-lg cursor-pointer"
+                />
+                <a
+                  href="/docs/FlowReach-AI-Sales-Deck.pdf"
+                  download="FlowReach-AI-Sales-Deck.pdf"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white font-bold text-sm px-5 py-3 transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download PDF</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* SLIDE 2: The Hidden Revenue Leak */}
+      <section className="py-16 sm:py-20 bg-white border-b border-slate-100">
+        <Container>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-5 space-y-4">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-600">
+                <AlertTriangle className="w-4 h-4" />
+                <span>The Hidden Revenue Leak</span>
+              </span>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0D2040] tracking-tight">
+                Why Businesses Lose 60%+ of Their Best Leads
+              </h2>
+              <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+                You spend heavily on Instagram Ads, Google Ads, and referrals —
+                yet most enquiries slip away inside chaotic WhatsApp chats.
+              </p>
+
+              {/* 21x Speed-to-Lead Card */}
+              <div className="rounded-2xl bg-[#FFF7ED] border border-[#FDBA74] p-5">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#F58220]">
+                  The Speed-to-Lead Reality
+                </p>
+                <div className="flex items-baseline gap-3 mt-1">
+                  <span className="text-4xl font-black text-[#0D2040]">21×</span>
+                  <p className="text-xs text-[#475569] leading-relaxed">
+                    More likely to qualify a lead when you respond within{" "}
+                    <strong className="text-[#0D2040]">5 minutes</strong>{" "}
+                    instead of 30 minutes.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-1 gap-4">
+              {REVENUE_LEAKS.map((leak) => (
+                <div
+                  key={leak.num}
+                  className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-5 sm:p-6 flex items-start gap-4"
+                >
+                  <span className="text-sm font-mono font-black text-[#F58220] bg-white border border-slate-200 rounded-xl px-3 py-1.5 shrink-0">
+                    {leak.num}
+                  </span>
+                  <div>
+                    <h3 className="text-base font-bold text-[#0D2040]">
+                      {leak.title}
+                    </h3>
+                    <p className="text-sm text-[#475569] mt-1 leading-relaxed">
+                      {leak.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* SLIDE 3: The Solution — Complete WhatsApp Sales Funnel */}
+      <section className="py-16 sm:py-24 bg-[#FAFBFD] border-b border-slate-200/70">
         <Container>
           <div className="max-w-2xl mb-12">
             <span className="text-xs font-extrabold uppercase tracking-wider text-[#0082CA] block mb-2">
-              Core Workflows
+              The Solution · FlowReach AI
             </span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0D2040] tracking-tight mb-3">
-              Everything You Need to Confirm, Recover &amp; Convert on WhatsApp
+              Not a Basic Chatbot — A Complete WhatsApp Sales Funnel
             </h2>
             <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-              Ready-made workflows for the WhatsApp tasks every business repeats daily —
-              from online stores and clinics to coaching centres, service firms, and B2B
-              sales teams.
+              FlowReach AI guides every prospect from first message to booked
+              appointment, confirmed order, or qualified sales call on autopilot.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {WORKFLOW_CARDS.map((card) => {
+            {SOLUTION_CARDS.map((card) => {
               const Icon = card.icon;
               return (
                 <div
                   key={card.title}
-                  className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 hover:border-[#0082CA]/50 hover:shadow-md transition-all flex flex-col justify-between"
+                  className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 hover:border-[#0082CA]/50 hover:shadow-md transition-all"
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-11 h-11 rounded-2xl bg-[#F0F8FF] border border-[#BAE6FD] text-[#0082CA] flex items-center justify-center">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">
+                      {card.tag}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-[#0D2040] mb-2">
+                    {card.title}
+                  </h3>
+                  <p className="text-sm text-[#475569] leading-relaxed">
+                    {card.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </Container>
+      </section>
+
+      {/* SLIDE 5: How It Works — 4 Automated Steps */}
+      <section className="py-16 sm:py-24 bg-white border-b border-slate-100">
+        <Container>
+          <div className="max-w-2xl mb-10">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#F58220] block mb-2">
+              How It Works
+            </span>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0D2040] tracking-tight mb-3">
+              From Ad Click to Booked Revenue in 4 Automated Steps
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569]">
+              Connect your existing marketing channels — FlowReach AI handles
+              capture, qualification, follow-up, and handoff seamlessly.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {FOUR_STEPS.map((item, idx) => {
+              const isActive = activeStep === idx;
+              return (
+                <button
+                  key={item.step}
+                  type="button"
+                  onClick={() => setActiveStep(idx)}
+                  className={`text-left rounded-3xl border p-6 transition-all cursor-pointer flex flex-col justify-between ${
+                    isActive
+                      ? "bg-[#0D2040] text-white border-[#0D2040] shadow-lg"
+                      : "bg-white text-[#0D2040] border-slate-200 hover:border-[#0082CA]/50"
+                  }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-11 h-11 rounded-2xl bg-[#F0F8FF] border border-[#BAE6FD] text-[#0082CA] flex items-center justify-center">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">
-                        {card.tag}
+                      <span
+                        className={`text-xs font-mono font-extrabold px-2.5 py-1 rounded-lg ${
+                          isActive
+                            ? "bg-[#F58220] text-white"
+                            : "bg-[#F0F8FF] text-[#0082CA]"
+                        }`}
+                      >
+                        STEP {item.step}
                       </span>
                     </div>
-                    <h3 className="text-lg font-bold text-[#0D2040] mb-2">
-                      {card.title}
-                    </h3>
+                    <h3 className="text-lg font-bold mb-2">{item.title}</h3>
+                    <p
+                      className={`text-sm leading-relaxed ${
+                        isActive ? "text-slate-200" : "text-[#475569]"
+                      }`}
+                    >
+                      {item.description}
+                    </p>
+                  </div>
+                  <p
+                    className={`mt-5 pt-3 border-t text-[11px] font-mono font-bold ${
+                      isActive
+                        ? "border-white/15 text-sky-300"
+                        : "border-slate-100 text-[#0082CA]"
+                    }`}
+                  >
+                    {item.pill}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </Container>
+      </section>
+
+      {/* SLIDE 6: 6 Ready-to-Launch Industry Packs */}
+      <section className="py-16 sm:py-24 bg-[#FAFBFD] border-b border-slate-200/70">
+        <Container>
+          <div className="max-w-2xl mb-12">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#0082CA] block mb-2">
+              Ready-to-Launch Templates
+            </span>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0D2040] tracking-tight mb-3">
+              Tailored Funnels Built for Every Industry
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569]">
+              Start from a proven industry blueprint and customize every message,
+              PDF, button, and follow-up rule to match your business.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {INDUSTRY_PACKS.map((pack) => {
+              const Icon = pack.icon;
+              return (
+                <div
+                  key={pack.industry}
+                  className="rounded-3xl border border-slate-200/90 bg-white p-6 hover:border-[#0082CA]/50 transition-all"
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#F0F8FF] border border-[#BAE6FD] text-[#0082CA] flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#F58220]">
+                        {pack.industry}
+                      </p>
+                      <h3 className="text-base font-bold text-[#0D2040]">
+                        {pack.funnel}
+                      </h3>
+                    </div>
+                  </div>
+                  <p className="text-sm text-[#475569] leading-relaxed">
+                    {pack.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </Container>
+      </section>
+
+      {/* SLIDE 8: Inside the Platform */}
+      <section className="py-16 sm:py-24 bg-white border-b border-slate-100">
+        <Container>
+          <div className="max-w-2xl mb-12">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#0082CA] block mb-2">
+              Inside the Platform
+            </span>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0D2040] tracking-tight mb-3">
+              Everything Your Sales Team Needs in One Clean Workspace
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569]">
+              No bloated software to learn. Your team manages live chats,
+              qualified leads, PDFs, and workflows from a single browser tab.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {PLATFORM_MODULES.map((mod) => {
+              const Icon = mod.icon;
+              return (
+                <div
+                  key={mod.num}
+                  className="rounded-3xl border border-slate-200 bg-slate-50/60 p-6 sm:p-7 flex items-start gap-4"
+                >
+                  <div className="w-11 h-11 rounded-2xl bg-[#0D2040] text-white flex items-center justify-center shrink-0">
+                    <Icon className="w-5 h-5 text-[#F58220]" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                      <h3 className="text-base font-bold text-[#0D2040]">
+                        {mod.title}
+                      </h3>
+                      <span className="rounded-full bg-[#F0F8FF] border border-[#BAE6FD] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0082CA]">
+                        {mod.badge}
+                      </span>
+                    </div>
                     <p className="text-sm text-[#475569] leading-relaxed">
-                      {card.description}
+                      {mod.description}
                     </p>
                   </div>
                 </div>
@@ -663,381 +1086,368 @@ export default function WhatsAppAutomationShowcase() {
         </Container>
       </section>
 
-      {/* 2b. Industries */}
-      <section className="py-16 sm:py-20 bg-white border-t border-slate-100">
+      {/* SLIDE 7: Official & Compliant — Zero Ban Risk */}
+      <section className="py-16 sm:py-20 bg-[#0D2040] text-white">
         <Container>
           <div className="max-w-2xl mb-10">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#0082CA] block mb-2">
-              Industries
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#25D366] mb-2">
+              <ShieldCheck className="w-4 h-4" />
+              <span>Official &amp; Compliant</span>
             </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0D2040] tracking-tight mb-3">
-              One Platform, Shaped Around Your Business
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">
+              Your WhatsApp Number. Your Customer Data. Zero Ban Risk.
             </h2>
-            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-              Pick the workflows that fit your industry — we set them up on your own
-              WhatsApp number.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {INDUSTRIES.map((ind) => {
-              const Icon = ind.icon;
-              return (
-                <div
-                  key={ind.name}
-                  className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-[#FAFBFD] p-5"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#BAE6FD] text-[#0082CA] flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-[#0D2040]">{ind.name}</h3>
-                    <p className="mt-1 text-xs text-[#475569] leading-relaxed">{ind.flows}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
-
-      {/* 3. How It Works (Interactive 3-Step Pipeline) */}
-      <section className="py-16 sm:py-24 bg-[#FAFBFD] border-y border-slate-200/70">
-        <Container>
-          <div className="max-w-2xl mb-10">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#F58220] block mb-2">
-              How It Works
-            </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0D2040] tracking-tight mb-3">
-              From Trigger to Confirmed Customer in Seconds
-            </h2>
-            <p className="text-sm sm:text-base text-[#475569]">
-              Every automation runs end-to-end with verified Meta templates, opt-in checks,
-              and two-way status writebacks — zero manual copy-pasting.
+            <p className="mt-2.5 text-sm sm:text-base text-slate-300">
+              Unofficial WhatsApp scraping tools risk permanent number bans.
+              FlowReach AI runs strictly on Meta&apos;s official Cloud API with
+              built-in compliance guardrails.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {PIPELINE_STEPS.map((item, idx) => {
-              const Icon = item.icon;
-              const isActive = activePipelineStep === idx;
-              return (
-                <button
-                  key={item.step}
-                  type="button"
-                  onClick={() => setActivePipelineStep(idx)}
-                  className={`text-left rounded-3xl border p-6 sm:p-7 transition-all cursor-pointer ${
-                    isActive
-                      ? "bg-[#0D2040] text-white border-[#0D2040] shadow-lg"
-                      : "bg-white text-[#0D2040] border-slate-200 hover:border-[#0082CA]/50"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                        isActive
-                          ? "bg-[#F58220] text-white"
-                          : "bg-[#F0F8FF] text-[#0082CA]"
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span
-                      className={`text-xs font-mono font-extrabold ${
-                        isActive ? "text-[#F58220]" : "text-slate-400"
-                      }`}
-                    >
-                      STEP {item.step}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold mb-1">{item.title}</h3>
-                  <p
-                    className={`text-xs font-semibold mb-3 ${
-                      isActive ? "text-sky-200" : "text-[#0082CA]"
-                    }`}
-                  >
-                    {item.subtitle}
-                  </p>
-                  <p
-                    className={`text-sm leading-relaxed mb-4 ${
-                      isActive ? "text-slate-200" : "text-[#475569]"
-                    }`}
-                  >
-                    {item.description}
-                  </p>
-                  <p
-                    className={`block rounded-xl px-3 py-2 text-xs font-semibold ${
-                      isActive
-                        ? "bg-white/10 text-emerald-300"
-                        : "bg-slate-50 text-slate-600 border border-slate-200"
-                    }`}
-                  >
-                    {item.sample}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
-
-      {/* 3b. Go-live timeline & compliance */}
-      <section className="py-16 sm:py-20 bg-white">
-        <Container>
-          <div className="max-w-2xl mb-10">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#F58220] block mb-2">
-              Typical Timeline
-            </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0D2040] tracking-tight mb-3">
-              Live on Your Own Number in 1–2 Weeks
-            </h2>
-            <p className="text-sm sm:text-base text-[#475569]">
-              The main wait is Meta&apos;s review of your account and templates — we handle
-              the paperwork.
-            </p>
-          </div>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {GO_LIVE_STEPS.map((st, idx) => (
-              <li key={st.title} className="rounded-2xl border border-slate-200 p-5">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="w-7 h-7 rounded-full bg-[#0D2040] text-white text-xs font-black flex items-center justify-center">
-                    {idx + 1}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-3xl border border-white/15 bg-white/5 p-6 sm:p-7 space-y-4">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-[#25D366]" />
+                Built-In WhatsApp Policy Safeguards
+              </h3>
+              <ul className="space-y-3 text-sm text-slate-200">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#25D366] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">
+                      24-Hour Window Enforced:
+                    </strong>{" "}
+                    Free-form replies only send inside Meta&apos;s 24-hour
+                    window; approved utility templates take over afterward.
                   </span>
-                  <span className="text-xs font-bold text-[#F58220]">{st.when}</span>
-                </div>
-                <h3 className="text-sm font-bold text-[#0D2040]">{st.title}</h3>
-                <p className="mt-1 text-xs text-[#475569] leading-relaxed">{st.text}</p>
-              </li>
-            ))}
-          </ol>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#25D366] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">Opt-Out Is Final:</strong>{" "}
+                    Customers typing <code>STOP</code> are immediately logged
+                    and suppressed until they opt back in with{" "}
+                    <code>START</code>.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#25D366] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">Consent Audit Trail:</strong>{" "}
+                    Every opt-in, opt-out, and message status is logged for
+                    complete regulatory accountability.
+                  </span>
+                </li>
+              </ul>
+            </div>
 
-          <div className="mt-10 rounded-3xl border border-emerald-200 bg-emerald-50/60 p-6 sm:p-7">
-            <h3 className="text-base font-black text-[#0D2040] mb-4">
-              Compliant by design — so your number stays healthy
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {COMPLIANCE_POINTS.map((pt) => {
-                const Icon = pt.icon;
-                return (
-                  <div key={pt.title} className="flex items-start gap-2.5">
-                    <Icon className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-bold text-[#0D2040]">{pt.title}</p>
-                      <p className="text-xs text-[#475569] leading-relaxed mt-0.5">{pt.text}</p>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="rounded-3xl border border-white/15 bg-white/5 p-6 sm:p-7 space-y-4">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <Lock className="w-5 h-5 text-[#F58220]" />
+                Enterprise Security &amp; Reliability
+              </h3>
+              <ul className="space-y-3 text-sm text-slate-200">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#F58220] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">
+                      Encrypted Credentials &amp; Signed Webhooks:
+                    </strong>{" "}
+                    Meta tokens &amp; CRM secrets encrypted with AES-256-GCM;
+                    every CRM webhook signed with HMAC-SHA256.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#F58220] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">
+                      Complete Client Isolation:
+                    </strong>{" "}
+                    Separate workspace, contacts, leads, PDFs, webhooks, and
+                    dedicated client-owner logins per business.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#F58220] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">
+                      Cloud &amp; Serverless Ready:
+                    </strong>{" "}
+                    Runs on Vercel Serverless + managed Postgres or dedicated
+                    Docker/Redis infrastructure with automatic retries.
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* 4. Integrations */}
-      <section className="py-14 bg-[#FAFBFD] border-y border-slate-200/70">
-        <Container>
-          <div className="max-w-2xl mb-8">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#0082CA] block mb-1.5">
-              Plug Into Your Stack
-            </span>
-            <h2 className="text-xl sm:text-2xl font-black text-[#0D2040]">
-              Connects With the Tools You Already Use
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {INTEGRATION_GROUPS.map((g) => (
-              <div key={g.group} className="rounded-2xl border border-slate-200 bg-white p-5">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-3">
-                  {g.group}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {g.tools.map((tool) => (
-                    <span
-                      key={tool}
-                      className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-[#0D2040]"
-                    >
-                      {tool}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* 5. Deployment Options (Consistent with published INR pricing) */}
+      {/* SLIDE 9: Flexible Packages */}
       <section className="py-16 sm:py-24 bg-white">
         <Container>
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-extrabold uppercase tracking-wider text-[#0082CA] block mb-2">
-              Done-For-You Setup &amp; Scaling
+              Flexible Packages · FlowReach AI
             </span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0D2040] tracking-tight mb-3">
-              Start With One Workflow or Automate Your Full Pipeline
+              Choose the Plan That Matches Your Growth Stage
             </h2>
             <p className="text-sm sm:text-base text-[#475569]">
-              One-time setup plus a simple monthly fee. Meta&apos;s per-message WhatsApp fees
-              are billed directly to your own Meta Business account at cost — no markup from us.
+              Available as self-service SaaS or fully managed by MIN MURASU —
+              including funnel design, Meta approval, and monthly optimization.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {PLANS.map((plan) => (
-              <div
-                key={plan.name}
-                className={`rounded-3xl p-7 flex flex-col justify-between ${
-                  plan.featured
-                    ? "border-2 border-[#F58220] bg-[#0D2040] text-white shadow-xl"
-                    : "border border-slate-200 bg-white"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`text-xs font-bold uppercase tracking-wider ${
-                        plan.featured ? "text-sky-300" : "text-slate-500"
-                      }`}
-                    >
-                      {plan.label}
-                    </span>
-                    {plan.featured && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F58220] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
-                        <Sparkles className="w-3 h-3" />
-                        Best Value
-                      </span>
-                    )}
-                  </div>
-                  <h3 className={`text-xl font-black mt-1 ${plan.featured ? "" : "text-[#0D2040]"}`}>
-                    {plan.name}
-                  </h3>
-                  <p
-                    className={`text-xs mt-2 leading-relaxed ${
-                      plan.featured ? "text-slate-300" : "text-[#475569]"
-                    }`}
-                  >
-                    {plan.blurb}
-                  </p>
-                  <p className={`mt-5 text-3xl font-black ${plan.featured ? "" : "text-[#0D2040]"}`}>
-                    {plan.setup}
-                    <span
-                      className={`text-sm font-normal ${
-                        plan.featured ? "text-slate-300" : "text-slate-500"
-                      }`}
-                    >
-                      {" "}setup
-                    </span>
-                  </p>
-                  <p
-                    className={`mt-1 text-sm font-bold ${
-                      plan.featured ? "text-[#F58220]" : "text-[#0082CA]"
-                    }`}
-                  >
-                    {plan.monthly}
-                  </p>
-                  <ul
-                    className={`mt-5 space-y-2.5 text-xs ${
-                      plan.featured ? "text-slate-200" : "text-[#475569]"
-                    }`}
-                  >
-                    {plan.items.map((item) => (
-                      <li key={item} className="flex items-start gap-2">
-                        <CheckCircle2
-                          className={`w-4 h-4 shrink-0 mt-0.5 ${
-                            plan.featured ? "text-[#F58220]" : "text-[#0082CA]"
-                          }`}
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="mt-7">
-                  <Button
-                    href="/book"
-                    variant={plan.featured ? "orange" : "outline"}
-                    size="md"
-                    className="w-full justify-center"
-                  >
-                    {plan.cta}
-                  </Button>
-                </div>
+            {/* Starter Flow */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-7 flex flex-col justify-between">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Instant Lead Capture
+                </span>
+                <h3 className="text-xl font-black text-[#0D2040] mt-1">
+                  Starter Flow
+                </h3>
+                <p className="text-xs text-[#475569] mt-2 leading-relaxed">
+                  Ideal for local businesses &amp; clinics getting started with
+                  official WhatsApp automation.
+                </p>
+                <ul className="mt-6 space-y-2.5 text-xs text-[#475569]">
+                  {[
+                    "1 Official WhatsApp number connected",
+                    "1 Customized Industry Sales Funnel",
+                    "Instant replies, buttons & PDF delivery",
+                    "Shared Inbox & Human Takeover",
+                    "Automated follow-up & STOP compliance",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#0082CA] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            ))}
+              <div className="mt-7">
+                <Button
+                  href="/book"
+                  variant="outline"
+                  size="md"
+                  className="w-full justify-center"
+                >
+                  Request Starter Flow
+                </Button>
+              </div>
+            </div>
+
+            {/* Growth Automation — MOST POPULAR */}
+            <div className="rounded-3xl border-2 border-[#F58220] bg-[#0D2040] text-white p-7 flex flex-col justify-between shadow-xl">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-sky-300">
+                    Multi-Funnel + AI Ready
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F58220] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                    <Sparkles className="w-3 h-3" />
+                    MOST POPULAR
+                  </span>
+                </div>
+                <h3 className="text-xl font-black mt-1">Growth Automation</h3>
+                <p className="text-xs text-slate-300 mt-2 leading-relaxed">
+                  For active advertisers scaling leads, bookings, and CRM
+                  pipeline across channels.
+                </p>
+                <ul className="mt-6 space-y-2.5 text-xs text-slate-200">
+                  {[
+                    "Everything in Starter Flow",
+                    "Multiple customizable workflows & 6 industry packs",
+                    "Real-time MIN MURASU CRM & webhook lead sync",
+                    "Lead scoring, pipeline tracking & client portal login",
+                    "Monthly MIN MURASU funnel optimization",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#F58220] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mt-7">
+                <Button
+                  href="/book"
+                  variant="orange"
+                  size="md"
+                  className="w-full justify-center"
+                >
+                  Book Growth Demo
+                </Button>
+              </div>
+            </div>
+
+            {/* Enterprise Managed */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-7 flex flex-col justify-between">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Custom Scale &amp; CRM Sync
+                </span>
+                <h3 className="text-xl font-black text-[#0D2040] mt-1">
+                  Enterprise Managed
+                </h3>
+                <p className="text-xs text-[#475569] mt-2 leading-relaxed">
+                  For multi-branch teams &amp; high-volume brands needing custom
+                  routing and strategy.
+                </p>
+                <ul className="mt-6 space-y-2.5 text-xs text-[#475569]">
+                  {[
+                    "Everything in Growth Automation",
+                    "CRM & Google Sheets / n8n webhook sync",
+                    "Multi-branch / multi-agent routing",
+                    "Custom Meta templates & campaign management",
+                    "Dedicated MIN MURASU automation strategist",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#0082CA] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mt-7">
+                <Button
+                  href="/book"
+                  variant="outline"
+                  size="md"
+                  className="w-full justify-center"
+                >
+                  Scope Enterprise Plan
+                </Button>
+              </div>
+            </div>
           </div>
 
-          <p className="mt-8 text-center text-xs text-slate-500 max-w-2xl mx-auto leading-relaxed">
-            Prices exclude 18% GST. Meta&apos;s per-message WhatsApp fees are separate and paid
-            directly to Meta. Add-ons: extra workflow, extra language, or extra CRM
-            integration — quoted on request.
+          <p className="text-center text-xs text-slate-500 mt-6">
+            * Meta WhatsApp conversation fees billed transparently at actuals.
+            Custom one-time onboarding &amp; setup included.{" "}
+            <Link
+              href="/pricing"
+              className="text-[#0082CA] font-semibold hover:underline"
+            >
+              View agency retainer plans
+            </Link>
+            .
           </p>
         </Container>
       </section>
 
-      {/* 6. FAQs */}
+      {/* SLIDE 10: Go Live in 7 Days + FAQs + Final CTA */}
       <section className="py-16 bg-slate-50 border-t border-slate-200/80">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }}
-        />
-        <Container className="max-w-4xl">
-          <h2 className="text-2xl sm:text-3xl font-black text-[#0D2040] mb-6">
-            WhatsApp &amp; AI Automation FAQs
-          </h2>
-          <div className="space-y-3">
-            {AUTOMATION_FAQS.map((faq) => (
-              <details
-                key={faq.q}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 open:bg-[#F0F8FF]/40"
+        <Container className="max-w-5xl">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#F58220] mb-2">
+              <Rocket className="w-4 h-4" />
+              <span>Go Live in 7 Days</span>
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0D2040]">
+              From Discovery to Live WhatsApp Funnel in One Week
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
+            {LAUNCH_TIMELINE.map((phase) => (
+              <div
+                key={phase.days}
+                className="rounded-2xl border border-slate-200 bg-white p-5"
               >
-                <summary className="cursor-pointer list-none font-bold text-[#0D2040] flex justify-between gap-4">
-                  {faq.q}
-                  <span
-                    className="text-[#0082CA] text-xl leading-none group-open:rotate-45 transition-transform"
-                    aria-hidden="true"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 text-sm leading-relaxed text-[#475569]">{faq.a}</p>
-              </details>
+                <span className="inline-block text-[11px] font-mono font-extrabold text-[#F58220] bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full mb-3">
+                  {phase.days}
+                </span>
+                <h3 className="text-sm font-bold text-[#0D2040] mb-1.5">
+                  {phase.title}
+                </h3>
+                <p className="text-xs text-[#475569] leading-relaxed">
+                  {phase.description}
+                </p>
+              </div>
             ))}
+          </div>
+
+          {/* FAQs */}
+          <div className="max-w-4xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0D2040] mb-6">
+              FlowReach AI &amp; WhatsApp Automation FAQs
+            </h2>
+            <div className="space-y-3">
+              {AUTOMATION_FAQS.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="group rounded-2xl border border-slate-200 bg-white p-5 open:bg-[#F0F8FF]/40"
+                >
+                  <summary className="cursor-pointer list-none font-bold text-[#0D2040] flex justify-between gap-4">
+                    {faq.question}
+                    <span
+                      className="text-[#0082CA] text-xl leading-none group-open:rotate-45 transition-transform"
+                      aria-hidden="true"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="mt-3 text-sm leading-relaxed text-[#475569]">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
           </div>
 
           {/* Bottom CTA */}
           <div className="mt-14 rounded-3xl bg-[#0D2040] p-8 sm:p-10 text-center text-white">
             <h2 className="text-2xl sm:text-3xl font-black mb-3">
-              Ready to Automate Your WhatsApp Enquiries &amp; Confirmations?
+              Ready to Automate Your WhatsApp Sales Funnel?
             </h2>
             <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto mb-6">
-              Book a free 30-minute demo. We&apos;ll map your exact triggers,
-              templates, and CRM integration — with clear timelines and zero lock-in.
+              Book a free 15-minute live walkthrough — we&apos;ll simulate your
+              exact customer journey on FlowReach AI before you spend a rupee.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Button href="/book" variant="orange" size="lg">
-                <span>Book Free 30-Min Demo</span>
+                <span>Book Your Free Live Demo</span>
                 <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
               <ProtectedWhatsApp
-                source="ai_automation_bottom_cta"
+                source="flowreach_bottom_cta"
                 message={siteConfig.whatsapp.messages.service(
-                  "WhatsApp Business API Automation"
+                  "FlowReach AI WhatsApp Automation"
                 )}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm px-6 py-3.5 transition-colors"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>Test on WhatsApp</span>
               </ProtectedWhatsApp>
+              <PdfDeckSlideshow
+                pdfUrl="/docs/FlowReach-AI-Sales-Deck.pdf"
+                title="FlowReach AI — Client Sales Deck"
+                downloadFileName="FlowReach-AI-Sales-Deck.pdf"
+                triggerLabel="Preview Deck"
+                triggerClassName="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 hover:bg-white/10 text-white font-bold text-sm px-5 py-3.5 transition-colors cursor-pointer"
+              />
             </div>
             <p className="mt-5 text-xs text-slate-400">
-              Also explore our{" "}
-              <Link href="/services/website-landing-pages" className="text-sky-300 hover:underline">
+              Also explore{" "}
+              <Link href="/crm" className="text-sky-300 hover:underline">
+                MIN MURASU CRM
+              </Link>
+              ,{" "}
+              <Link
+                href="/services/website-landing-pages"
+                className="text-sky-300 hover:underline"
+              >
                 Website &amp; Landing Pages
-              </Link>{" "}
-              and{" "}
+              </Link>
+              , and{" "}
               <Link href="/chennai" className="text-sky-300 hover:underline">
                 Chennai Services
-              </Link>{" "}
-              pages.
+              </Link>
+              .
             </p>
           </div>
         </Container>

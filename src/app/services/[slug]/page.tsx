@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
     "social-media-content": "Social Media Marketing Agency in Coimbatore",
     "google-meta-ads": "Google Ads & Meta Ads Agency in Coimbatore",
     "website-landing-pages": "Website Development Company in Coimbatore",
-    "ai-business-automation": "AI & WhatsApp Business Automation in Coimbatore",
+    "ai-business-automation": "FlowReach AI | WhatsApp Business Automation & AI Funnels",
   };
   const seoTitle = seoTitleMap[slug] ?? service.title;
 
@@ -88,10 +88,11 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
       "video content production",
     ],
     "ai-business-automation": [
-      "AI automation agency Coimbatore",
+      "FlowReach AI",
       "WhatsApp business automation",
-      "WhatsApp Business API",
-      "lead qualification automation",
+      "WhatsApp Business Cloud API",
+      "AI automation agency Coimbatore",
+      "WhatsApp sales funnel",
       "CRM workflow automation",
     ],
   };

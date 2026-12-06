@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
+import PdfDeckSlideshow from "@/components/ui/PdfDeckSlideshow";
 import { siteConfig, getFaqSchema } from "@/lib/site-config";
 import CrmLeadForm from "./CrmLeadForm";
 import CrmWhatsAppLink from "./CrmWhatsAppLink";
@@ -174,6 +175,13 @@ export default function CrmLandingPage() {
               <CrmWhatsAppLink location="hero" className={whatsappBtn}>
                 <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
               </CrmWhatsAppLink>
+              <PdfDeckSlideshow
+                pdfUrl={crmAssets.deckPdf}
+                title="MIN MURASU CRM Sales Deck"
+                downloadFileName={crmAssets.deckFileName}
+                triggerLabel="Preview deck"
+                triggerClassName={`${ghostBtn} cursor-pointer`}
+              />
               <a href={crmAssets.deckPdf} download={crmAssets.deckFileName} className={ghostBtn}>
                 <Download className="h-4 w-4" /> Sales deck (PDF)
               </a>
@@ -406,6 +414,13 @@ export default function CrmLandingPage() {
               <CrmWhatsAppLink location="form-section" className={whatsappBtn}>
                 <MessageCircle className="h-4 w-4" /> WhatsApp {siteConfig.phones.primaryDisplay}
               </CrmWhatsAppLink>
+              <PdfDeckSlideshow
+                pdfUrl={crmAssets.deckPdf}
+                title="MIN MURASU CRM Sales Deck"
+                downloadFileName={crmAssets.deckFileName}
+                triggerLabel="Preview deck"
+                triggerClassName={`${ghostBtn} cursor-pointer`}
+              />
               <a href={crmAssets.deckPdf} download={crmAssets.deckFileName} className={ghostBtn}>
                 <Download className="h-4 w-4" /> Download the deck
               </a>
