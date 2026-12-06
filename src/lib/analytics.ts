@@ -17,6 +17,8 @@ export type AnalyticsEvent =
   | "whatsapp_click"
   | "click_to_call"
   | "email_click"
+  | "deck_preview_open"
+  | "deck_download"
   | "service_view"
   | "audit_request";
 

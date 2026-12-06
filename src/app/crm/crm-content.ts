@@ -5,8 +5,8 @@
  */
 
 export const crmAssets = {
-  deckPdf: "/crm/minmurasu-crm-sales-deck.pdf",
-  deckFileName: "MIN-MURASU-CRM-Sales-Deck.pdf",
+  deckPdf: "/docs/MIN MURASU CRM Sales Deck v2.pdf",
+  deckFileName: "MIN-MURASU-CRM-Sales-Deck-v2.pdf",
   dashboardImage: "/crm/crm-dashboard.png",
   /**
    * TODO: paste the demo reel URL here when it's ready.

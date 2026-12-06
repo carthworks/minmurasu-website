@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Container from "@/components/ui/Container";
+import PdfDeckSlideshow from "@/components/ui/PdfDeckSlideshow";
 import { siteConfig } from "@/lib/site-config";
 import {
   ArrowRight,
@@ -36,17 +37,18 @@ export default function SeoAuditSpotlight() {
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold uppercase tracking-wider text-orange-200">
                 <Sparkles className="w-3.5 h-3.5 text-[#F58220]" />
-                <span>Free Instant Tool &bull; Open SEO</span>
+                <span>Murasu Score &bull; 12 Areas &bull; 95 Checks &bull; ~15 Seconds</span>
               </div>
 
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight text-white">
-                Check your website&apos;s SEO health in seconds —{" "}
-                <span className="text-[#F58220]">free instant report.</span>
+                Find out if customers can find you on Google &amp; AI —{" "}
+                <span className="text-[#F58220]">free instant audit.</span>
               </h2>
 
               <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
-                Paste your URL into our Open SEO analyzer to uncover broken tags, indexing blockers,
-                speed bottlenecks, and quick wins — before you spend a rupee on ads.
+                Paste your URL into our Murasu Score analyzer to inspect Google SEO,
+                ChatGPT/Gemini/Claude readiness (GEO), speed bottlenecks, and lead leaks —
+                before you spend a rupee on ads.
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
@@ -89,12 +91,27 @@ export default function SeoAuditSpotlight() {
                   <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
 
-                <div className="pt-2 border-t border-slate-100 text-center">
+                <PdfDeckSlideshow
+                  pdfUrl="/docs/SEO and AI Search Audit - MIN MURASU (v2).pdf"
+                  title="Murasu Score — SEO & AI Search Audit Deck"
+                  downloadFileName="Murasu-Score-SEO-AI-Audit-Deck.pdf"
+                  triggerLabel="Preview 14-Slide Audit Deck"
+                  triggerClassName="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[#0D2040] font-semibold text-xs px-4 py-2.5 transition-colors cursor-pointer"
+                />
+
+                <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <Link
+                    href="/murasu-score"
+                    className="inline-flex items-center gap-1 font-bold text-[#0D2040] hover:text-[#0082CA] transition-colors"
+                  >
+                    <span>Explore all 95 checks</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                   <Link
                     href={siteConfig.cta.audit.href}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0082CA] hover:text-[#F58220] transition-colors"
+                    className="inline-flex items-center gap-1 font-semibold text-[#0082CA] hover:text-[#F58220] transition-colors"
                   >
-                    <span>Want a human strategist to review it too?</span>
+                    <span>Request human review</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>

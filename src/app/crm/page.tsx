@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   Check,
@@ -177,9 +178,9 @@ export default function CrmLandingPage() {
               </CrmWhatsAppLink>
               <PdfDeckSlideshow
                 pdfUrl={crmAssets.deckPdf}
-                title="MIN MURASU CRM Sales Deck"
+                title="MIN MURASU CRM — Sales Deck (v2)"
                 downloadFileName={crmAssets.deckFileName}
-                triggerLabel="Preview deck"
+                triggerLabel="Preview deck (12 slides)"
                 triggerClassName={`${ghostBtn} cursor-pointer`}
               />
               <a href={crmAssets.deckPdf} download={crmAssets.deckFileName} className={ghostBtn}>
@@ -416,15 +417,21 @@ export default function CrmLandingPage() {
               </CrmWhatsAppLink>
               <PdfDeckSlideshow
                 pdfUrl={crmAssets.deckPdf}
-                title="MIN MURASU CRM Sales Deck"
+                title="MIN MURASU CRM — Sales Deck (v2)"
                 downloadFileName={crmAssets.deckFileName}
-                triggerLabel="Preview deck"
+                triggerLabel="Preview deck (12 slides)"
                 triggerClassName={`${ghostBtn} cursor-pointer`}
               />
               <a href={crmAssets.deckPdf} download={crmAssets.deckFileName} className={ghostBtn}>
                 <Download className="h-4 w-4" /> Download the deck
               </a>
             </div>
+            <p className="mt-5 text-xs text-slate-400">
+              Want automated WhatsApp lead qualification feeding straight into this CRM?{" "}
+              <Link href="/services/ai-business-automation" className="text-[#FDBA74] font-semibold hover:underline">
+                Explore FlowReach AI →
+              </Link>
+            </p>
           </div>
 
           <div className="rounded-3xl bg-white p-6 text-[#0D2040] shadow-2xl sm:p-8">

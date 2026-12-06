@@ -7,13 +7,15 @@ import { siteConfig } from "@/lib/site-config";
 
 const TARGET_PAGES = [
   { label: "Homepage (/)", value: "/" },
+  { label: "Murasu Score (/murasu-score)", value: "/murasu-score" },
+  { label: "FlowReach AI WhatsApp (/services/ai-business-automation)", value: "/services/ai-business-automation" },
+  { label: "MIN MURASU CRM (/crm)", value: "/crm" },
+  { label: "Free Audit Form (/free-audit)", value: "/free-audit" },
   { label: "Book Consultation (/book)", value: "/book" },
-  { label: "Free Audit (/free-audit)", value: "/free-audit" },
   { label: "Contact (/contact)", value: "/contact" },
   { label: "Services (/services)", value: "/services" },
   { label: "Chennai Services (/chennai)", value: "/chennai" },
   { label: "Pricing (/pricing)", value: "/pricing" },
-  { label: "CRM (/crm)", value: "/crm" },
   { label: "Insights (/insights)", value: "/insights" },
 ];
 

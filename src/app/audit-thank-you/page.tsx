@@ -151,6 +151,24 @@ export default function AuditThankYouPage() {
             </Link>
           </div>
 
+          {/* Next-Step Cross-Sell: FlowReach AI */}
+          <div className="mb-8 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
+                While You Wait · Convert More Leads Automatically
+              </p>
+              <p className="text-sm font-bold text-[#0D2040] mt-0.5">
+                Fixing SEO brings more enquiries — reply to every WhatsApp lead in under 3 seconds with FlowReach AI.
+              </p>
+            </div>
+            <Link
+              href="/services/ai-business-automation"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0D2040] hover:bg-[#16305c] text-white font-bold text-xs px-4 py-2.5 shrink-0 transition-colors"
+            >
+              Explore FlowReach AI →
+            </Link>
+          </div>
+
           <div className="pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500">
             <span className="flex items-center gap-1.5">
               <Phone className="w-3.5 h-3.5 text-[#0082CA]" />

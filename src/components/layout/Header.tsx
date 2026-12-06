@@ -33,6 +33,7 @@ import {
   Store,
   Compass,
   FileText,
+  Layers,
   Users,
   Route,
   Mail,
@@ -182,11 +183,41 @@ const companyMenuItems: SubMenuItem[] = [
 ];
 
 /** Top-level links without a dropdown, in display order. */
-const directLinks = [
+const directLinks: {
+  href: string;
+  label: string;
+  mobileLabel: string;
+  badge?: string;
+}[] = [
   { href: "/work", label: "Work", mobileLabel: "Work" },
-  { href: "/crm", label: "CRM", mobileLabel: "Agency CRM", badge: "New" },
   { href: "/pricing", label: "Pricing", mobileLabel: "Pricing" },
 ];
+
+const productMenuItems = [
+  {
+    href: "/murasu-score",
+    title: "Murasu Score — Free SEO & AI Audit",
+    shortDesc: "12 areas, 95 checks across Google & AI assistants",
+    icon: Search,
+    iconColor: "text-[#0082CA] bg-sky-50",
+  },
+  {
+    href: "/services/ai-business-automation",
+    title: "FlowReach AI — WhatsApp Automation",
+    shortDesc: "<3s replies, PDFs, lead scoring & 7-day go-live",
+    icon: Cpu,
+    iconColor: "text-emerald-600 bg-emerald-50",
+  },
+  {
+    href: "/crm",
+    title: "MIN MURASU CRM — Agency Portal",
+    shortDesc: "White-label approvals, pipeline, billing & WhatsApp",
+    icon: Layers,
+    iconColor: "text-[#F58220] bg-orange-50",
+  },
+];
+
+const productPaths = ["/murasu-score", "/crm", "/free-audit", "/services/ai-business-automation"];
 
 const companyPaths = companyMenuItems.map((i) => i.href);
 
@@ -207,6 +238,7 @@ export default function Header() {
   const [mobileExpanded, setMobileExpanded] = useState<{ [key: string]: boolean }>({
     services: false,
     industries: false,
+    products: false,
     about: false,
   });
 
@@ -511,7 +543,82 @@ export default function Header() {
               )}
             </div>
 
-            {/* 3. Direct links: Work, CRM, Pricing */}
+            {/* 3. Products Dropdown (Murasu Score, FlowReach AI, Agency CRM) */}
+            <div
+              className="relative"
+              onMouseEnter={() => handleMouseEnter("products")}
+              onMouseLeave={handleMouseLeave}
+            >
+              <Link
+                href="/crm"
+                className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
+                  productPaths.some((p) => pathname.startsWith(p)) ||
+                  activeDropdown === "products"
+                    ? "text-[#0082CA] bg-slate-50 font-bold"
+                    : "text-[#334155] hover:text-[#0082CA] hover:bg-slate-50/80"
+                }`}
+                aria-expanded={activeDropdown === "products"}
+                aria-haspopup="true"
+              >
+                <span>Products</span>
+                <span className="text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-orange-100 text-[#F58220]">
+                  New
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                    activeDropdown === "products"
+                      ? "rotate-180 text-[#0082CA]"
+                      : ""
+                  }`}
+                />
+              </Link>
+
+              {activeDropdown === "products" && (
+                <div
+                  className="absolute top-full -left-16 w-[360px] pt-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+                  role="menu"
+                >
+                  <div className="rounded-2xl border border-slate-200 bg-white/98 backdrop-blur-md p-3 shadow-2xl shadow-slate-900/10 space-y-1">
+                    <div className="px-2.5 pt-1 pb-2 border-b border-slate-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Find · Convert · Retain Stack
+                    </div>
+                    {productMenuItems.map((item) => {
+                      const IconComp = item.icon;
+                      const isCurrent = pathname === item.href;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className={`p-2.5 rounded-xl transition-all flex items-start gap-3 group/item ${
+                            isCurrent
+                              ? "bg-[#F0F8FF] border border-[#BAE6FD]"
+                              : "hover:bg-slate-50 border border-transparent hover:border-slate-100"
+                          }`}
+                        >
+                          <div
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                              item.iconColor || "text-[#0082CA] bg-sky-50"
+                            }`}
+                          >
+                            <IconComp className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <span className="text-xs font-bold text-[#0D2040] group-hover/item:text-[#0082CA] transition-colors block">
+                              {item.title}
+                            </span>
+                            <span className="text-[11px] text-slate-500 block">
+                              {item.shortDesc}
+                            </span>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* 4. Direct links: Work, Pricing */}
             {directLinks.map((link) => (
               <Link
                 key={link.href}
@@ -654,6 +761,42 @@ export default function Header() {
                     All Services Overview →
                   </Link>
                   {serviceMenuItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="block text-xs py-1.5 px-2.5 rounded-md text-slate-700 hover:text-[#0082CA] hover:bg-white"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      {item.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Mobile: Products Accordion */}
+            <div className="border-b border-slate-100 pb-1">
+              <button
+                type="button"
+                onClick={() => toggleMobileAccordion("products")}
+                className="w-full flex items-center justify-between text-base font-bold py-2.5 px-3 rounded-lg text-[#0D2040] hover:bg-slate-50 transition-colors"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span>Products</span>
+                  <span className="text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-orange-100 text-[#F58220]">
+                    New
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                    mobileExpanded.products ? "rotate-180 text-[#0082CA]" : ""
+                  }`}
+                />
+              </button>
+
+              {mobileExpanded.products && (
+                <div className="pl-4 pr-2 py-1.5 space-y-1 bg-slate-50/70 rounded-xl mb-2">
+                  {productMenuItems.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}

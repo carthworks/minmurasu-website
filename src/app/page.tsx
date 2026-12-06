@@ -2,6 +2,7 @@ import Hero from "@/components/sections/Hero";
 import CapabilityStrip from "@/components/sections/CapabilityStrip";
 import ProblemSection from "@/components/sections/ProblemSection";
 import ServicesOverview from "@/components/sections/ServicesOverview";
+import GrowthProductsStrip from "@/components/sections/GrowthProductsStrip";
 import SeoAuditSpotlight from "@/components/sections/SeoAuditSpotlight";
 import BrandVideoSection from "@/components/sections/BrandVideoSection";
 import IndustriesOverview from "@/components/sections/IndustriesOverview";
@@ -33,6 +34,7 @@ export default function HomePage() {
       <CapabilityStrip />
       <ProblemSection />
       <SeoAuditSpotlight />
+      <GrowthProductsStrip />
       <ServicesOverview />
       <BrandVideoSection />
       <IndustriesOverview />

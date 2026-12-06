@@ -8,6 +8,7 @@ import {
   ProtectedWhatsApp,
 } from "@/components/ui/ProtectedContact";
 import { ToastItem, type Toast } from "@/components/ui/Toast";
+import PdfDeckSlideshow from "@/components/ui/PdfDeckSlideshow";
 import { trackEvent, trackLeadSubmission } from "@/lib/analytics";
 import { submitLead } from "@/lib/leads/client";
 import { siteConfig } from "@/lib/site-config";
@@ -213,6 +214,22 @@ export default function FreeAuditPage() {
               <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                 <span>Reviewed personally by {siteConfig.founderDetails.name}</span>
                 <span>Zero automated PDF fluff</span>
+              </div>
+              <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+                <PdfDeckSlideshow
+                  pdfUrl="/docs/SEO and AI Search Audit - MIN MURASU (v2).pdf"
+                  title="Murasu Score — SEO & AI Search Audit Deck"
+                  downloadFileName="Murasu-Score-SEO-AI-Audit-Deck.pdf"
+                  triggerLabel="Preview 14-Slide Audit Deck"
+                  triggerClassName="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#F58220] hover:bg-[#e07116] text-white font-bold text-xs px-4 py-2.5 transition-colors cursor-pointer"
+                />
+                <a
+                  href="/docs/SEO and AI Search Audit - MIN MURASU (v2).pdf"
+                  download="Murasu-Score-SEO-AI-Audit-Deck.pdf"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white font-semibold text-xs px-4 py-2.5 transition-colors"
+                >
+                  Download PDF
+                </a>
               </div>
             </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import {
   ChevronLeft,
   ChevronRight,
@@ -66,7 +67,8 @@ export default function PdfDeckSlideshow({
     setPage(1);
     setNumPages(0);
     setOpen(true);
-  }, []);
+    trackEvent("deck_preview_open", { deck_title: title });
+  }, [title]);
 
   const closeModal = useCallback(() => {
     setOpen(false);
@@ -267,6 +269,7 @@ export default function PdfDeckSlideshow({
               <a
                 href={pdfUrl}
                 download={fileName}
+                onClick={() => trackEvent("deck_download", { deck_title: title })}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#F58220] hover:bg-[#e07116] px-3 py-1.5 text-xs font-bold text-white transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
