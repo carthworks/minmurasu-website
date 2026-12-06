@@ -1,12 +1,12 @@
 /**
- * MIN MURASU CRM landing page — all copy in one place.
+ * Murasu Desk landing page — all copy in one place.
  * Facts and prices mirror the sales deck (public/crm/minmurasu-crm-sales-deck.pdf).
  * Update both together so the page and the PDF never disagree.
  */
 
 export const crmAssets = {
   deckPdf: "/docs/MIN MURASU CRM Sales Deck v2.pdf",
-  deckFileName: "MIN-MURASU-CRM-Sales-Deck-v2.pdf",
+  deckFileName: "Murasu-Desk-Sales-Deck-v2.pdf",
   dashboardImage: "/crm/crm-dashboard.png",
   /**
    * TODO: paste the demo reel URL here when it's ready.
@@ -18,7 +18,7 @@ export const crmAssets = {
 };
 
 export const crmWhatsAppMessage =
-  "Hi MIN MURASU team! 👋 I run a digital agency and I'm interested in the white-label MIN MURASU CRM.\n\n• Agency name: \n• Team size: \n• Number of clients: \n\nCan you show me a quick demo?";
+  "Hi MIN MURASU team! 👋 I run a digital agency and I'm interested in the white-label Murasu Desk.\n\n• Agency name: \n• Team size: \n• Number of clients: \n\nCan you show me a quick demo?";
 
 export const crmHero = {
   eyebrow: "White-label CRM for digital agencies",

@@ -9,7 +9,7 @@ const TARGET_PAGES = [
   { label: "Homepage (/)", value: "/" },
   { label: "Murasu Score (/murasu-score)", value: "/murasu-score" },
   { label: "FlowReach AI WhatsApp (/services/ai-business-automation)", value: "/services/ai-business-automation" },
-  { label: "MIN MURASU CRM (/crm)", value: "/crm" },
+  { label: "Murasu Desk (/crm)", value: "/crm" },
   { label: "Free Audit Form (/free-audit)", value: "/free-audit" },
   { label: "Book Consultation (/book)", value: "/book" },
   { label: "Contact (/contact)", value: "/contact" },

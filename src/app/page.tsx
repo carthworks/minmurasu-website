@@ -3,11 +3,8 @@ import CapabilityStrip from "@/components/sections/CapabilityStrip";
 import ProblemSection from "@/components/sections/ProblemSection";
 import ServicesOverview from "@/components/sections/ServicesOverview";
 import GrowthProductsStrip from "@/components/sections/GrowthProductsStrip";
-import SeoAuditSpotlight from "@/components/sections/SeoAuditSpotlight";
 import BrandVideoSection from "@/components/sections/BrandVideoSection";
 import IndustriesOverview from "@/components/sections/IndustriesOverview";
-import Process from "@/components/sections/Process";
-import FounderProof from "@/components/sections/FounderProof";
 import EngagementModels from "@/components/sections/EngagementModels";
 import FAQ from "@/components/sections/FAQ";
 import FinalCTA from "@/components/sections/FinalCTA";
@@ -33,15 +30,12 @@ export default function HomePage() {
       <Hero />
       <CapabilityStrip />
       <ProblemSection />
-      <SeoAuditSpotlight />
       <GrowthProductsStrip />
       <ServicesOverview />
       <BrandVideoSection />
       <IndustriesOverview />
-      <Process />
-      <FounderProof />
       <EngagementModels />
-      <FAQ />
+      <FAQ limit={5} />
       <FinalCTA />
     </>
   );

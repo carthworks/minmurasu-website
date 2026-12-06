@@ -95,7 +95,7 @@ const SCENARIOS: Scenario[] = [
       attachment: "Price-List-2026.pdf · 1.2 MB",
       botText:
         "Here are our latest packages. Ready to book a quick call? Reply with a time (e.g. Tomorrow 11 AM) and our team will confirm right here.",
-      syncNote: "PDF delivered · Lead Score 50 synced to MIN MURASU CRM",
+      syncNote: "PDF delivered · Lead Score 50 synced to Murasu Desk",
     },
     altReply: {
       userText: "Book a Call",
@@ -258,7 +258,7 @@ const SOLUTION_CARDS = [
     tag: "Real-Time CRM Sync",
     title: "Instant CRM & Webhook Sync",
     description:
-      "Automatically pushes qualified leads, scores, call slots, and opt-outs to MIN MURASU CRM, HubSpot, Zoho, or n8n via signed webhooks.",
+      "Automatically pushes qualified leads, scores, call slots, and opt-outs to Murasu Desk, HubSpot, Zoho, or n8n via signed webhooks.",
   },
   {
     icon: Inbox,
@@ -303,7 +303,7 @@ const FOUR_STEPS = [
     title: "Team Closes & CRM Sync",
     pill: "Shared Inbox · CRM Sync",
     description:
-      "Qualified leads & bookings appear in your Shared Inbox and sync automatically to MIN MURASU CRM (or n8n/Zoho/HubSpot) with 1-click chat links.",
+      "Qualified leads & bookings appear in your Shared Inbox and sync automatically to Murasu Desk (or n8n/Zoho/HubSpot) with 1-click chat links.",
   },
 ];
 
@@ -383,7 +383,7 @@ const PLATFORM_MODULES = [
     badge: "Live Sync + Mobile",
     title: "CRM Webhooks, Simulator & Mobile UX",
     description:
-      "Push leads in real time to MIN MURASU CRM or n8n with 1-click test delivery, preview journeys safely in Simulator, and manage chats from a mobile-ready workspace.",
+      "Push leads in real time to Murasu Desk or n8n with 1-click test delivery, preview journeys safely in Simulator, and manage chats from a mobile-ready workspace.",
   },
 ];
 
@@ -426,14 +426,14 @@ const AUTOMATION_FAQS = [
       "Customers can tap “Talk to Team” or type “agent” anytime. The conversation is immediately highlighted in your Shared Inbox. The moment your team replies, automation pauses — and clicking Hand Back resumes the workflow in one click.",
   },
   {
-    question: "Can FlowReach AI sync leads with MIN MURASU CRM, Zoho, HubSpot, or n8n?",
+    question: "Can FlowReach AI sync leads with Murasu Desk, Zoho, HubSpot, or n8n?",
     answer:
-      "Yes. Qualified leads, lead scores, preferred call slots, and opt-outs are pushed in real time via HMAC-SHA256 signed webhooks to MIN MURASU CRM, HubSpot, Zoho, Google Sheets, or n8n.",
+      "Yes. Qualified leads, lead scores, preferred call slots, and opt-outs are pushed in real time via HMAC-SHA256 signed webhooks to Murasu Desk, HubSpot, Zoho, Google Sheets, or n8n.",
   },
   {
     question: "How long does it take to go live, and how are Meta fees billed?",
     answer:
-      "We go from discovery to live automated funnel in 7 days (blueprint, Meta Cloud API & template approval, simulator QA, and launch). Meta WhatsApp conversation fees are billed transparently at actuals with zero markup.",
+      "Most funnels go live within a couple of weeks of discovery, depending mainly on Meta template approval (blueprint, Meta Cloud API & template approval, simulator QA, and launch). Meta WhatsApp conversation fees are billed transparently at actuals with zero markup.",
   },
 ];
 
@@ -782,8 +782,8 @@ export default function WhatsAppAutomationShowcase() {
                 </div>
                 <p className="text-sm text-slate-300 leading-relaxed">
                   Share with your founders or sales leads: covers the 60%+ lead
-                  leak, 4-step automation flow, 6 ready-to-launch industry packs,
-                  Meta compliance &amp; AES-256 security, packages, and 7-day
+                  leak, 4-step automation flow, ready-to-launch industry templates,
+                  Meta compliance &amp; AES-256 security, packages, and the
                   launch plan.
                 </p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-200 pt-1">
@@ -1260,8 +1260,8 @@ export default function WhatsAppAutomationShowcase() {
                 <ul className="mt-6 space-y-2.5 text-xs text-slate-200">
                   {[
                     "Everything in Starter Flow",
-                    "Multiple customizable workflows & 6 industry packs",
-                    "Real-time MIN MURASU CRM & webhook lead sync",
+                    "Multiple customizable workflows & industry templates",
+                    "Real-time Murasu Desk & webhook lead sync",
                     "Lead scoring, pipeline tracking & client portal login",
                     "Monthly MIN MURASU funnel optimization",
                   ].map((item) => (
@@ -1434,7 +1434,7 @@ export default function WhatsAppAutomationShowcase() {
             <p className="mt-5 text-xs text-slate-400">
               Also explore{" "}
               <Link href="/crm" className="text-sky-300 hover:underline">
-                MIN MURASU CRM
+                Murasu Desk
               </Link>
               ,{" "}
               <Link

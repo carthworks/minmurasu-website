@@ -59,8 +59,10 @@ const faqs: FAQItem[] = [
   },
 ];
 
-export default function FAQ() {
+export default function FAQ({ limit }: { limit?: number } = {}) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [showAll, setShowAll] = useState(false);
+  const visibleFaqs = limit && !showAll ? faqs.slice(0, limit) : faqs;
   const faqSchema = getFaqSchema(faqs);
 
   const toggle = (idx: number) => {
@@ -80,7 +82,7 @@ export default function FAQ() {
         />
 
         <div className="max-w-3xl mx-auto divide-y divide-slate-200 border-y border-slate-200">
-          {faqs.map((faq, idx) => {
+          {visibleFaqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div key={faq.question} className="py-4">
@@ -108,6 +110,18 @@ export default function FAQ() {
             );
           })}
         </div>
+
+        {limit && !showAll && faqs.length > limit && (
+          <div className="mt-6 text-center">
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="text-sm font-bold text-[#0082CA] hover:text-[#F58220] transition-colors"
+            >
+              Show all {faqs.length} questions
+            </button>
+          </div>
+        )}
       </Container>
     </section>
   );

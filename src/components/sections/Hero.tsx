@@ -102,6 +102,20 @@ export default function Hero() {
                 <span>Reply within one business day</span>
               </li>
             </ul>
+
+            {/* Product strip — points to the Find → Convert → Retain section */}
+            <a
+              href="#growth-stack"
+              className="group inline-flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-1 rounded-full bg-white/90 border border-slate-200 shadow-xs px-4 py-2 text-xs sm:text-sm text-[#334155] hover:border-[#0082CA]/50 transition-colors"
+            >
+              <span className="font-semibold text-slate-500">Powered by our own tools:</span>
+              <span className="font-bold text-[#0D2040]">Murasu Score</span>
+              <span className="text-slate-300">·</span>
+              <span className="font-bold text-[#0D2040]">FlowReach AI</span>
+              <span className="text-slate-300">·</span>
+              <span className="font-bold text-[#0D2040]">Murasu Desk</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#F58220] group-hover:translate-x-0.5 transition-transform" />
+            </a>
           </div>
 
           {/* Right: the brand drum — "announcing your business to the world" */}

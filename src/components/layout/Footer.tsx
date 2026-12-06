@@ -46,9 +46,11 @@ export default function Footer() {
               <meta itemProp="telephone" content={siteConfig.phones.primaryE164} />
               <meta itemProp="email" content={siteConfig.emails.primary} />
               <meta itemProp="priceRange" content="₹₹" />
-              <div className="text-slate-300 font-medium">
-                <strong>{siteConfig.founderDetails.name}</strong> &bull; {siteConfig.founderDetails.role}
-              </div>
+              {siteConfig.showFounderPublicly && (
+                <div className="text-slate-300 font-medium">
+                  <strong>{siteConfig.founderDetails.name}</strong> &bull; {siteConfig.founderDetails.role}
+                </div>
+              )}
               <div
                 className="flex items-start gap-2"
                 itemProp="address"

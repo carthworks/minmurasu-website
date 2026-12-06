@@ -44,6 +44,8 @@ export const siteConfig = {
   tamilName: "மின் முரசு",
   nameMeaning: "The Digital Drum — announcing your brand to the world.",
   founder: "Karthikeyan T",
+  /** false = founder name hidden from the footer and public WhatsApp openers. */
+  showFounderPublicly: false,
   founderDetails: {
     name: "Karthikeyan T",
     role: "Founder | Digital Growth & AI Automation",
@@ -118,7 +120,7 @@ export const siteConfig = {
     /** Context-specific openers — tells you which page or button produced the lead. */
     messages: {
       consultation:
-        "Hi MIN MURASU team! 👋 I'd like to book a free 30-minute growth consultation with Karthikeyan T.\n\n• My Business: \n• Website: \n• Preferred Day/Time: ",
+        "Hi MIN MURASU team! 👋 I'd like to book a free 30-minute growth consultation with your team.\n\n• My Business: \n• Website: \n• Preferred Day/Time: ",
       audit:
         "Hi MIN MURASU team! 👋 Please send me a Free 5-Point Digital Presence & SEO Audit for my business.\n\n• Business Name: \n• Website / Google Maps Link: \n• Biggest Priority: ",
       service: (serviceTitle: string) =>

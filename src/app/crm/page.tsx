@@ -40,7 +40,7 @@ const pageUrl = `${siteConfig.url}/crm`;
 export const metadata: Metadata = {
   title: "White-Label CRM for Digital Agencies | Client Portal, Approvals & Billing",
   description:
-    "MIN MURASU CRM is a white-label client and project management platform for digital agencies: branded client portal, one-tap approvals, leads, ₹ billing and WhatsApp. From ₹3,999/month.",
+    "Murasu Desk is a white-label client and project management platform for digital agencies: branded client portal, one-tap approvals, leads, ₹ billing and WhatsApp. From ₹3,999/month.",
   alternates: { canonical: pageUrl },
   openGraph: {
     title: "Run your whole agency under your own brand",
@@ -66,7 +66,7 @@ const featureIcons: Record<string, LucideIcon> = {
 const productSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "MIN MURASU CRM",
+  name: "Murasu Desk",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   description: crmHero.subtitle,
@@ -101,7 +101,7 @@ function DemoVideo() {
     ) : (
       <iframe
         src={url}
-        title="MIN MURASU CRM demo"
+        title="Murasu Desk demo"
         allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
         loading="lazy"
@@ -114,7 +114,7 @@ function DemoVideo() {
     <>
       <Image
         src={crmAssets.dashboardImage}
-        alt="MIN MURASU CRM agency dashboard"
+        alt="Murasu Desk agency dashboard"
         fill
         sizes="(min-width: 1024px) 896px, 100vw"
         className="object-cover object-top opacity-40"
@@ -178,7 +178,7 @@ export default function CrmLandingPage() {
               </CrmWhatsAppLink>
               <PdfDeckSlideshow
                 pdfUrl={crmAssets.deckPdf}
-                title="MIN MURASU CRM — Sales Deck (v2)"
+                title="Murasu Desk — Sales Deck (v2)"
                 downloadFileName={crmAssets.deckFileName}
                 triggerLabel="Preview deck (12 slides)"
                 triggerClassName={`${ghostBtn} cursor-pointer`}
@@ -210,7 +210,7 @@ export default function CrmLandingPage() {
               </div>
               <Image
                 src={crmAssets.dashboardImage}
-                alt="MIN MURASU CRM dashboard showing clients, pipeline and revenue"
+                alt="Murasu Desk dashboard showing clients, pipeline and revenue"
                 width={1906}
                 height={937}
                 priority
@@ -417,7 +417,7 @@ export default function CrmLandingPage() {
               </CrmWhatsAppLink>
               <PdfDeckSlideshow
                 pdfUrl={crmAssets.deckPdf}
-                title="MIN MURASU CRM — Sales Deck (v2)"
+                title="Murasu Desk — Sales Deck (v2)"
                 downloadFileName={crmAssets.deckFileName}
                 triggerLabel="Preview deck (12 slides)"
                 triggerClassName={`${ghostBtn} cursor-pointer`}

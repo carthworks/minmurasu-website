@@ -317,7 +317,7 @@ const murasuScoreConfig: ProductShowcaseConfig = {
     whatsappSource: "murasu_score_bottom_cta",
     crossLinks: [
       { label: "FlowReach AI (WhatsApp Automation)", href: "/services/ai-business-automation" },
-      { label: "MIN MURASU CRM (Agency Portal)", href: "/crm" },
+      { label: "Murasu Desk (CRM & Client Portal)", href: "/crm" },
       { label: "SEO & GEO Services", href: "/services/generative-engine-optimisation" },
     ],
   },

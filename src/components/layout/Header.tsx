@@ -204,13 +204,13 @@ const productMenuItems = [
   {
     href: "/services/ai-business-automation",
     title: "FlowReach AI — WhatsApp Automation",
-    shortDesc: "<3s replies, PDFs, lead scoring & 7-day go-live",
+    shortDesc: "<3s replies, PDFs, lead scoring & fast go-live",
     icon: Cpu,
     iconColor: "text-emerald-600 bg-emerald-50",
   },
   {
     href: "/crm",
-    title: "MIN MURASU CRM — Agency Portal",
+    title: "Murasu Desk — CRM & Client Portal",
     shortDesc: "White-label approvals, pipeline, billing & WhatsApp",
     icon: Layers,
     iconColor: "text-[#F58220] bg-orange-50",
@@ -543,7 +543,7 @@ export default function Header() {
               )}
             </div>
 
-            {/* 3. Products Dropdown (Murasu Score, FlowReach AI, Agency CRM) */}
+            {/* 3. Products Dropdown (Murasu Score, FlowReach AI, Murasu Desk) */}
             <div
               className="relative"
               onMouseEnter={() => handleMouseEnter("products")}
