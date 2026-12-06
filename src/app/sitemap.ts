@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages = [
     "",
     "/book",
+    "/products",
     "/murasu-score",
     "/free-audit",
     "/for-developers",

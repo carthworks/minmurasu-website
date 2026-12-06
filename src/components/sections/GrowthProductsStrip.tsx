@@ -133,6 +133,13 @@ export default function GrowthProductsStrip() {
             them. Start with a free 15-second audit, then add WhatsApp
             automation and a CRM as you grow.
           </p>
+          <Link
+            href="/products"
+            className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#0082CA] hover:text-[#F58220] transition-colors"
+          >
+            See how they connect &amp; what you get
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

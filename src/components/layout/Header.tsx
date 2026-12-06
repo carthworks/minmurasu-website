@@ -217,7 +217,7 @@ const productMenuItems = [
   },
 ];
 
-const productPaths = ["/murasu-score", "/crm", "/free-audit", "/services/ai-business-automation"];
+const productPaths = ["/products", "/murasu-score", "/crm", "/free-audit", "/services/ai-business-automation"];
 
 const companyPaths = companyMenuItems.map((i) => i.href);
 
@@ -550,7 +550,7 @@ export default function Header() {
               onMouseLeave={handleMouseLeave}
             >
               <Link
-                href="/crm"
+                href="/products"
                 className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
                   productPaths.some((p) => pathname.startsWith(p)) ||
                   activeDropdown === "products"
@@ -582,6 +582,13 @@ export default function Header() {
                     <div className="px-2.5 pt-1 pb-2 border-b border-slate-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                       Find · Convert · Retain Stack
                     </div>
+                    <Link
+                      href="/products"
+                      className="p-2.5 rounded-xl flex items-center justify-between gap-2 bg-[#0D2040] text-white hover:bg-[#16305c] transition-colors"
+                    >
+                      <span className="text-xs font-bold">How they connect &amp; what you get</span>
+                      <ChevronDown className="w-3.5 h-3.5 -rotate-90" />
+                    </Link>
                     {productMenuItems.map((item) => {
                       const IconComp = item.icon;
                       const isCurrent = pathname === item.href;
@@ -796,6 +803,13 @@ export default function Header() {
 
               {mobileExpanded.products && (
                 <div className="pl-4 pr-2 py-1.5 space-y-1 bg-slate-50/70 rounded-xl mb-2">
+                  <Link
+                    href="/products"
+                    className="block text-xs py-1.5 px-2.5 rounded-md font-bold text-[#0D2040] hover:text-[#0082CA] hover:bg-white"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    How they connect &amp; what you get →
+                  </Link>
                   {productMenuItems.map((item) => (
                     <Link
                       key={item.href}
