@@ -5,6 +5,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import {
   Briefcase,
   Building2,
+  Camera,
   CheckCircle2,
   Compass,
   Cpu,
@@ -306,6 +307,22 @@ const clientPlatforms = [
     ],
     tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
   },
+  {
+    title: "DSR Photo Point",
+    liveUrl: "https://dsr-liart.vercel.app/",
+    category: "Wedding, Family & Commercial Photography",
+    image: "/images/work/dsr-photo-point.svg",
+    icon: Camera,
+    headline: "Bespoke Wedding, Milestone & Commercial Photography Studio",
+    description:
+      "A warm, portfolio-first studio website for DSR Photo Point, where Muralidharan personally oversees every wedding, family milestone, and commercial shoot — connecting clients directly with the photographers behind the lens from first enquiry to final print.",
+    highlights: [
+      "Curated galleries for weddings, family milestones, and commercial assignments",
+      "Direct-to-studio booking and WhatsApp enquiry flow with zero call-centre friction",
+      "Fast mobile-first presentation tailored for high-resolution visual storytelling",
+    ],
+    tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
+  },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -458,13 +475,14 @@ export default function WorkPage() {
                       </div>
                     </a>
 
-                    <div className="w-10 h-10 rounded-xl bg-[#F0F8FF] border border-[#BAE6FD] text-[#0082CA] flex items-center justify-center mb-3">
-                      <Icon className="w-5 h-5" />
+                    <div className="flex items-center gap-2.5 mb-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#F0F8FF] border border-[#BAE6FD] text-[#0082CA] flex items-center justify-center shrink-0">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#0082CA] bg-[#F0F8FF] border border-[#BAE6FD] px-2.5 py-1 rounded-full leading-tight">
+                        {platform.category}
+                      </span>
                     </div>
-
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#0082CA] bg-[#F0F8FF] border border-[#BAE6FD] px-2.5 py-0.5 rounded-full inline-block mb-2">
-                      {platform.category}
-                    </span>
 
                     <h3 className="text-lg font-bold text-[#0D2040] mb-1">
                       {platform.title}
